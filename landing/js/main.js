@@ -197,35 +197,6 @@ document.addEventListener('click', e => {
   });
 })();
 
-// ---- homepage sections are filled from the database (the static markup is only a fallback) ----
-(() => {
-  if (!document.getElementById('featured') || !document.getElementById('offers')) return;
-  const ICP = { pin: 'M12 21s7-6 7-12a7 7 0 10-14 0c0 6 7 12 7 12zM12 11a2 2 0 100-4 2 2 0 000 4', tag: 'M3 12V3h9l9 9-9 9zM7.5 7.5h.01', cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3-6 8-6s8 2 8 6' };
-  const ico = n => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICP[n] + '"/></svg>';
-  fetch('/api/home').then(r => (r.ok ? r.json() : null)).then(h => {
-    if (!h) return;
-    const fill = (sel, html) => { const el = document.querySelector(sel); if (el && html) el.innerHTML = html; };
-    if (h.featured && h.featured.length && window.tripCardHtml) fill('#featured .grid', h.featured.slice(0, 4).map(window.tripCardHtml).join(''));
-    if (h.kili && h.kili.length && window.tripCardHtml) fill('#kilimanjaro .grid', h.kili.map(window.tripCardHtml).join(''));
-    if (h.offers && h.offers.length) fill('#offers .grid', h.offers.map(o => {
-      const href = '/packages/' + encodeURIComponent(o.slug), n = v => Number(v).toLocaleString('en-US');
-      return '<article class="dcard dcard--pkg"><a class="dcard__img" href="' + href + '"><img src="' + esc(abs(o.image)) + '" alt="' + esc(o.title) + '" loading="lazy">' + (o.percent ? '<span class="tag">' + o.percent + '% off</span>' : '') + '</a><div class="dcard__b"><div class="dcard__h"><h3><a href="' + href + '">' + esc(o.title) + '</a></h3>' + (o.label ? '<span class="dcard__chip">' + esc(o.label) + '</span>' : '') + '</div>' + (o.summary ? '<p class="dcard__t">' + esc(o.summary) + '</p>' : '') + '<ul class="dcard__facts">' + (o.route ? '<li>' + ico('pin') + '<span>Route: ' + esc(o.route) + '</span></li>' : '') + (o.saving ? '<li>' + ico('tag') + '<span>Previous price: <s>USD ' + n(o.previous) + '</s> · Save ' + o.percent + '% · USD ' + n(o.saving) + '</span></li>' : '') + '<li>' + ico('tag') + '<span>Offer price: <b>USD ' + n(o.price) + '</b> per person</span></li>' + (o.child_note ? '<li>' + ico('user') + '<span>' + esc(o.child_note) + '</span></li>' : '') + '</ul><a class="dcard__link" href="' + href + '">View offer &rarr;</a></div></article>';
-    }).join(''));
-    if (h.guides && h.guides.length) fill('#guides .grid', h.guides.map(p => {
-      const href = '/blogs/' + encodeURIComponent(p.slug);
-      return '<article class="dcard dcard--pkg"><a class="dcard__img" href="' + href + '"><img src="' + esc(abs(p.image || '/assets/img/serengeti-04.webp')) + '" alt="' + esc(p.title) + '" loading="lazy"></a><div class="dcard__b"><div class="dcard__h"><h3><a href="' + href + '">' + esc(p.title) + '</a></h3><span class="dcard__chip">Safari guide</span></div>' + (p.excerpt ? '<p class="dcard__t">' + esc(p.excerpt) + '</p>' : '') + '<ul class="dcard__facts">' + (p.published_at ? '<li>' + ico('cal') + '<span>Published: <b>' + esc(p.published_at) + '</b></span></li>' : '') + (p.author ? '<li>' + ico('user') + '<span>By ' + esc(p.author) + '</span></li>' : '') + '</ul><a class="dcard__link" href="' + href + '">Read guide &rarr;</a></div></article>';
-    }).join(''));
-  }).catch(() => {});
-})();
-
-// ---- home planner: next 12 months in the month picker ----
-(() => {
-  const sel = document.getElementById('plan-month'); if (!sel) return;
-  const d = new Date(); d.setDate(1);
-  for (let i = 0; i < 12; i++) { sel.add(new Option(d.toLocaleString('en', { month: 'long', year: 'numeric' }))); d.setMonth(d.getMonth() + 1); }
-  sel.selectedIndex = 1;
-})();
-
 // ---- contact: prefill from the home planner (?interest=&month=&travellers=) ----
 (() => {
   const f = document.getElementById('quoteForm'); if (!f) return;

@@ -83,11 +83,17 @@ def header(active):
 FOOTER = '''<!-- Footer -->
 <footer class="footer">
   <div class="wrap footer__in">
-    <div class="footer__brand"><img src="assets/logo-light.png" alt="Lengai Trails Expeditions"><p class="tagline">Your path to golden memories begins here</p><p>Private safaris, Kilimanjaro climbs and Zanzibar holidays, planned by a locally owned team in Arusha.</p></div>
-    <div><h4>Useful links</h4><a href="index.html">Home</a><a href="safaris.html">Safaris</a><a href="destinations.html">Destinations</a><a href="accommodations.html">Accommodations</a><a href="group-safari.html">Group Safari</a><a href="kilimanjaro.html">Kilimanjaro</a><a href="reviews.html">Reviews</a><a href="faq.html">FAQs</a><a href="blogs.html">Guides</a><a href="about.html">About Us</a><a href="contact.html">Contact</a></div>
-    <div><h4>Safari packages</h4><a href="safaris.html">Tanzania safari packages</a><a href="safaris.html?f=luxury">Luxury safari Tanzania</a><a href="safaris.html?f=midrange">Midrange safari Tanzania</a><a href="safaris.html?f=family">Family safari Tanzania</a><a href="safaris.html?f=honeymoon">Honeymoon safari Tanzania</a><a href="group-safari.html">Group joining safaris</a></div>
-    <div><h4>Contact us</h4><span>Arusha, Tanzania</span><span>+255 000 000 000</span><span>info@lengaitrails.com</span></div>
+    <div class="footer__brand"><img src="/assets/logo-light.png" alt="Lengai Trails Expeditions"><p class="tagline">Your next sunrise starts in Tanzania</p><p>Safaris, mountain climbs and island stays, designed by our team in Arusha.</p></div>
+    <div><h4>Explore</h4><a href="/kilimanjaro">Climbing Kilimanjaro</a><a href="/safaris">Tanzania safaris</a><a href="/safaris?style=zanzibar">Zanzibar tours</a><a href="/destinations">Destinations</a><a href="/accommodations">Accommodations</a></div>
+    <div><h4>Support</h4><a href="/faq">FAQs</a><a href="/blogs">Travel advice</a><a href="/reviews">Reviews</a><a href="/contact">Contact us</a></div>
+    <div><h4>Company</h4><a href="/about">About us</a><a href="/packages">All packages</a><a href="/group-safari">Group safaris</a><a href="/book">Book a trip</a></div>
+    <div><h4>Know more</h4><p>Tell us your dates and wish list and we will send a proposed route and price.</p><a class="btn btn--gold" href="/contact">Plan my trip</a></div>
   </div>
+  <div class="footer__links"><div class="wrap">
+    <p><b>Destinations:</b> <a href="/destinations/serengeti">Serengeti National Park</a> &ndash; <a href="/destinations/ngorongoro-crater">Ngorongoro Crater</a> &ndash; <a href="/destinations/tarangire">Tarangire National Park</a> &ndash; <a href="/destinations/kilimanjaro">Mount Kilimanjaro</a> &ndash; <a href="/destinations/zanzibar">Zanzibar</a></p>
+    <p><b>Trips:</b> <a href="/safaris">Tanzania safaris</a> &ndash; <a href="/kilimanjaro">Kilimanjaro climbs</a> &ndash; <a href="/safaris?style=luxury">Luxury safaris</a> &ndash; <a href="/safaris?style=midrange">Mid-range safaris</a> &ndash; <a href="/safaris?style=family">Family safaris</a> &ndash; <a href="/safaris?style=honeymoon">Honeymoon safaris</a></p>
+    <p><b>Contact:</b> +255 000 000 000 &ndash; info@lengaitrails.com &ndash; Arusha, Tanzania</p>
+  </div></div>
   <div class="footer__bar"><div class="wrap">&copy; <span id="yr">2026</span> Lengai Trails Expeditions. All rights reserved.</div></div>
 </footer>
 
@@ -304,30 +310,45 @@ blg += f'<section class="sec"><div class="wrap">{sechead("Guides", "Plan smarter
 page("blogs.html", "", "Safari Guides & Blog", "Tanzania safari guides: when to go, fly-in safaris, balloon safaris, photographic and camping safaris.", blg)
 
 # ---------- About ----------
-abt = phero("About us", "A Tanzanian company, built on local knowledge.", "ngorongoro-02-card.webp", "About Us")
+abt = phero("About Lengai Trails", "Mountain of God. Door to the Wild.", "ngorongoro-02-card.webp", "About Us")
 abt += f'''<section class="sec"><div class="wrap dsplit">
-  <div class="dsplit__t"><p class="eyebrow">Our story</p><h2>Locally owned, based in Arusha</h2>
-  <p>Lengai Trails Expeditions is a locally owned tour operator based in Arusha. We plan private and small group safaris, Kilimanjaro climbs and Zanzibar stays around your dates, budget and pace.</p>
-  <p>Named after Ol Doinyo Lengai, the Maasai &ldquo;Mountain of God&rdquo;, we believe the best journeys follow the trail less taken, with professional driver-guides, well maintained 4x4 vehicles, carefully chosen lodges and one clear price that shows exactly what is included.</p>
+  <div class="dsplit__t"><p class="eyebrow">Our story</p><h2>Mountain of God. Door to the Wild.</h2>
+  <p>Some places are simply visited. Others are experienced, felt and remembered forever. Tanzania is one of those places.</p>
+  <p>Our name is inspired by Ol Doinyo Lengai, the remarkable volcanic mountain rising above the Great Rift Valley. Known to the Maasai as the Mountain of God, it is a place of mystery, natural wonder and adventure. For us, it represents the spirit of exploration that defines everything we do.</p>
+  <p>Based in Arusha, at the foot of Mount Meru and the gateway to Tanzania&rsquo;s legendary northern safari circuit, Lengai Trails is dedicated to creating meaningful journeys into the heart of Africa.</p>
+  <p>We invite you to discover Tanzania beyond the ordinary: from the endless plains of the Serengeti and the spectacular Ngorongoro Crater to the elephant country of Tarangire, the forests of Mount Meru and the dramatic landscapes surrounding Ol Doinyo Lengai.</p>
+  <p>Whether you are dreaming of an unforgettable wildlife safari, a mountain adventure, a cultural encounter or exploring the wilderness beyond Tanzania into Kenya, we bring together carefully planned experiences shaped around your interests, time and budget.</p>
+  <p><strong>We don&rsquo;t just take you places. We bring you closer to the places, people and moments that make Africa extraordinary.</strong></p>
   <a class="btn btn--dark btn--sm" href="contact.html">Talk to our team</a></div>
   <div class="dsplit__img"><img src="{IMG}kilimanjaro-01-card.webp" alt="" loading="lazy"></div>
 </div></section>
-<section class="sec sec--mist"><div class="wrap">{sechead("What we stand for", "Our promise")}
+<section class="sec sec--mist"><div class="wrap dsplit">
+  <div class="dsplit__img"><img src="{IMG}serengeti-04.webp" alt="" loading="lazy"></div>
+  <div class="dsplit__t"><p class="eyebrow">The safari experience</p><h2>Into the Wild. Beyond the Ordinary.</h2>
+  <p>A safari is more than spotting wildlife. It is the thrill of watching lions in their natural habitat, witnessing elephants crossing the plains, following the rhythms of the Great Migration and experiencing the magic of an African sunrise.</p>
+  <p>From the baobab-dotted landscapes of Tarangire to the breathtaking wildlife haven of Ngorongoro and the vast wilderness of the Serengeti, we create safari journeys that allow you to experience Tanzania at its finest.</p>
+  <p>We also explore opportunities beyond the classic northern circuit, including Lake Manyara, Mount Meru, Ol Doinyo Lengai and selected destinations across Kenya.</p>
+  <p>Every safari is thoughtfully planned around your interests, travel style and budget. Whether you prefer camping beneath the African sky or relaxing in a comfortable lodge, our aim is to make your journey rewarding, enjoyable and memorable.</p>
+  <p>And because wildlife follows nature&rsquo;s own rhythm, we offer honest guidance on seasons, destinations and the best opportunities for your travel dates.</p></div>
+</div></section>
+<section class="sec"><div class="wrap"><div class="sec__head"><div><p class="eyebrow">Why us</p><h2>Why Lengai Trails?</h2></div></div>
 <div class="grid g4">
-<div class="info"><h3>Local knowledge</h3><p>Guides who grew up in the places you will visit.</p></div>
-<div class="info"><h3>Clear pricing</h3><p>One price that shows exactly what is included.</p></div>
-<div class="info"><h3>Tailor-made</h3><p>Every trip planned around your dates, budget and pace.</p></div>
-<div class="info"><h3>Responsible travel</h3><p>Small groups and fair support for local communities.</p></div>
+<div class="info"><h3>Local Knowledge, Personal Experiences</h3><p>Based in Arusha, we are close to the landscapes and destinations that make northern Tanzania extraordinary. We focus on thoughtful itineraries and meaningful experiences.</p></div>
+<div class="info"><h3>Journeys Made Around You</h3><p>No two travellers are alike. We listen to what you want to experience and shape your journey around your interests, pace and budget.</p></div>
+<div class="info"><h3>Authentic African Hospitality</h3><p>From your first enquiry to your final farewell, we want you to feel welcome, comfortable and well cared for. Karibu Tanzania!</p></div>
+<div class="info"><h3>Adventure with Responsibility</h3><p>We believe in respecting wildlife, protecting natural environments and recognising the communities whose heritage makes these destinations special.</p></div>
 </div></div></section>
-<section class="sec"><div class="wrap">{sechead("Meet the team", "The people planning your trip", "Team profiles will be added here.")}
+<section class="sec sec--mist"><div class="wrap centerhead"><p class="eyebrow">Our promise</p><h2>Every journey worth remembering</h2><p>To share the wild beauty of Tanzania through authentic experiences, thoughtful planning and genuine hospitality, making every journey worth remembering.</p></div></section>
+<section class="sec"><div class="wrap"><div class="sec__head"><div><p class="eyebrow">Meet the team</p><h2>The people planning your trip</h2></div><p>Team profiles will be added here.</p></div>
 <div class="grid g4">
 <div class="member"><div class="avatar">LT</div><h3>Founder &amp; Director</h3><p>Name to be added</p></div>
 <div class="member"><div class="avatar">LT</div><h3>Travel Consultant</h3><p>Name to be added</p></div>
 <div class="member"><div class="avatar">LT</div><h3>Head Guide</h3><p>Name to be added</p></div>
 <div class="member"><div class="avatar">LT</div><h3>Operations Manager</h3><p>Name to be added</p></div>
 </div></div></section>
-''' + cta()
-page("about.html", "", "About Us", "Lengai Trails Expeditions is a locally owned tour operator based in Arusha, Tanzania.", abt)
+<section class="cta"><div class="wrap cta__in"><div><h2>Let the trail lead you!</h2><p>From the call of the wild in the Serengeti to the mystical slopes of Ol Doinyo Lengai, the adventure of Mount Meru and the breathtaking beauty of the Great Rift Valley, there is always something extraordinary waiting to be discovered.</p><p>Explore More. Experience Africa.</p></div><a class="btn btn--dark" href="contact.html">Request a free quote</a></div></section>
+'''
+page("about.html", "", "About Us", "Mountain of God. Door to the Wild. Lengai Trails is based in Arusha, Tanzania, creating safaris and mountain adventures.", abt)
 
 # ---------- Reviews ----------
 revs = [
