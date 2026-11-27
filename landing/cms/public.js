@@ -48,7 +48,7 @@ async function pub(req, res, url) {
       const kind = KINDS[p[1]]; if (!kind) return send(res, 404, { error: 'Unknown' });
       if (p[2]) { const r = await store.publicOne(kind, decodeURIComponent(p[2])); if (!r) return send(res, 404, { error: 'Not found' }); if (kind === 'destinations') Object.assign(r, await tours.destStats(r.keyword)); return send(res, 200, r, CACHE); }
       let rows = await store.publicList(kind, { order: kind === 'group' ? 'departure_date' : kind === 'blog' ? 'published_at DESC NULLS LAST, id DESC' : 'id DESC' });
-      if (kind === 'destinations') rows = await Promise.all(rows.map(async r => ({ ...r, ...(await tours.destStats(r.keyword)) })));
+      if (kind === 'destinations') rows = await Promise.all(rows.map(async ({ guide, ...r }) => ({ ...r, ...(await tours.destStats(r.keyword)) })));
       if (kind === 'group') { const today = new Date().toISOString().slice(0, 10); rows = rows.filter(r => !r.departure_date || r.departure_date >= today); }
       return send(res, 200, rows, { 'Cache-Control': 'public, max-age=30' });
     }

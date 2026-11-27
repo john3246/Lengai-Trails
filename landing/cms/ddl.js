@@ -57,5 +57,6 @@ async function ensure(pool) {
   await pool.query(COMMON);
   await pool.query(TOURS);
   for (const r of Object.values(S)) if (!r.special) for (const sql of resourceSql(r)) await pool.query(sql);
+  await pool.query('ALTER TABLE cms_destinations ADD COLUMN IF NOT EXISTS guide TEXT'); // added after the first release
 }
 module.exports = { ensure, resourceSql };

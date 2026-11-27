@@ -69,12 +69,14 @@
     const hl = lines(d.highlights), acts = lines(d.activities), tips = lines(d.tips), wl = lines(d.wildlife);
     const facts = [['Best time to visit', d.best_time], ['High season', d.high_season], ['Weather', d.best_weather]].filter(f => f[1]);
     const sec = (title, body) => body ? `<section class="dsec"><h2>${title}</h2>${body}</section>` : '';
+    const guide = String(d.guide || '').split(/^# /m).map(x => x.trim()).filter(Boolean).map((x, i) => { const [t, ...rest] = x.split('\n'); return `<details class="gsec"${i ? '' : ' open'}><summary>${esc(t)}</summary><div>${paras(rest.join('\n'))}</div></details>`; }).join('');
     const main = `<div class="dsec dsec--lead"><p class="meta">${esc(d.region)}</p>${paras(d.description)}</div>`
       + sec('Highlights', hl.length ? `<div class="dcards">${hl.map((x, i) => { const [t, tx] = split(x); return `<div class="dtile"><span class="dtile__n">${i + 1}</span><div>${t ? `<h3>${esc(t)}</h3>` : ''}<p>${esc(tx)}</p></div></div>`; }).join('')}</div>` : '')
       + sec('Things to do', acts.length ? `<ul class="dlist">${acts.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '')
       + sec('Wildlife you may see', wl.length ? `<ul class="wl">${wl.map(x => { const [t, tx] = split(x); return `<li><b>${esc(t || tx)}</b>${t ? `<span>${esc(tx)}</span>` : ''}</li>`; }).join('')}</ul>` : '')
       + sec('Getting there', d.getting_there ? paras(d.getting_there) : '')
       + sec('Travel tips', tips.length ? `<ul class="dlist dlist--tips">${tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '')
+      + sec(`Complete ${esc(d.name)} guide`, guide)
       + sec('Where to stay', near.length ? `<div class="dstays">${near.map(a => `<a class="dstay" href="/accommodations/${encodeURIComponent(a.slug)}">${a.image ? `<img src="${esc(abs(a.image))}" alt="" loading="lazy">` : ''}<span><b>${esc(a.name)}</b><small>${esc([a.category, a.location].filter(Boolean).join(' · '))}</small></span></a>`).join('')}</div>` : '');
     const side = `<aside class="dside"><div class="dside__card"><h3>Quick facts</h3><dl>${facts.map(f => `<div><dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('')}${d.price_from ? `<div><dt>Packages from</dt><dd>${money(d.price_from)} per person</dd></div>` : ''}${d.tour_count ? `<div><dt>Packages</dt><dd>${d.tour_count} trips include ${esc(d.name)}</dd></div>` : ''}</dl><a class="btn btn--gold" href="/contact?interest=Safari&dates=">Plan a trip here</a><a class="dside__link" href="#packages">See packages &darr;</a></div></aside>`;
     $('destdetail').innerHTML = `<div class="ddetail"><div class="ddetail__main">${main}</div>${side}</div>${rel.length ? `<div class="sec__head sec__head--center" id="packages" style="margin-top:44px"><div><p class="eyebrow">Packages</p><h2>Trips that include ${esc(d.name)}</h2></div></div><div class="grid g4">${rel.slice(0, 8).map(tripCard).join('')}</div>` : ''}`;

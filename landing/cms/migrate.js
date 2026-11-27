@@ -12,7 +12,7 @@ const slugify = s => String(s || '').toLowerCase().replace(/&/g, 'and').replace(
 async function run(pool) {
   await ddl.ensure(pool);
   const done = (await pool.query("SELECT value FROM settings WHERE key = 'relational_v1'")).rows[0];
-  if (done) { await rewriteTours(pool); await rewriteItineraries(pool); return; }
+  if (done) { await seedGuides(pool); await rewriteTours(pool); await rewriteItineraries(pool); return; }
   const hasLegacy = async t => (await pool.query('SELECT to_regclass($1) r', [t])).rows[0].r;
   const c = await pool.connect();
   try {
@@ -75,6 +75,7 @@ async function run(pool) {
     await c.query('COMMIT');
   } catch (e) { await c.query('ROLLBACK'); throw e; } finally { c.release(); }
   await seedDestinations(pool);
+  await seedGuides(pool);
   await rewriteTours(pool);
   await rewriteItineraries(pool);
 }
@@ -86,6 +87,15 @@ async function seedDestinations(pool) {
   const store = require('./store'), have = new Set((await pool.query('SELECT slug FROM cms_destinations')).rows.map(r => r.slug));
   for (const d of JSON.parse(fs.readFileSync(f, 'utf8'))) if (!have.has(d.slug)) await store.save('destinations', d, null, { email: 'seed' });
   await pool.query("INSERT INTO settings (key, value) VALUES ('dest_seed_v1', '1') ON CONFLICT (key) DO NOTHING");
+}
+// Long park guides (data/guides/<slug>.md), loaded once into destinations that have none yet.
+async function seedGuides(pool) {
+  const path = require('path'), fs = require('fs');
+  const dir = path.join(process.env.DATA_DIR || path.join(__dirname, '..', 'data'), 'guides'); if (!fs.existsSync(dir)) return;
+  if ((await pool.query("SELECT value FROM settings WHERE key = 'dest_guides_v1'")).rows[0]) return;
+  for (const f of fs.readdirSync(dir).filter(x => x.endsWith('.md')))
+    await pool.query("UPDATE cms_destinations SET guide = $1, updated_at = now() WHERE slug = $2 AND (guide IS NULL OR guide = '')", [fs.readFileSync(path.join(dir, f), 'utf8'), f.slice(0, -3)]);
+  await pool.query("INSERT INTO settings (key, value) VALUES ('dest_guides_v1', '1') ON CONFLICT (key) DO NOTHING");
 }
 // Original wording for package titles, overviews and highlights (data/rewrite-v1.json), applied once to the live tables.
 async function rewriteTours(pool) {

@@ -996,3 +996,18 @@ body{background:#fff}
 /* image bands in the logo teal */
 .group__shade{background:linear-gradient(90deg,rgba(30,51,51,.93),rgba(30,51,51,.65))}
 .phero__shade{background:linear-gradient(100deg,rgba(30,51,51,.9),rgba(30,51,51,.5) 60%,rgba(30,51,51,.3))}
+
+/* long destination guides */
+.ddetail__main{min-width:0}
+.gsec{border:1px solid #e6e0d4;border-radius:10px;background:var(--card);margin-bottom:10px}
+.gsec summary{cursor:pointer;padding:14px 18px;font-family:var(--serif);font-weight:600;font-size:17px;color:var(--teal-d)}
+.gsec>div{padding:0 18px 18px;font-size:14.5px;line-height:1.7;overflow-wrap:break-word}
+.gsec h3{font-family:var(--serif);color:var(--teal-d);font-size:18px;margin:20px 0 8px}
+.gsec h4{color:var(--brown);font-size:15px;margin:16px 0 6px}
+.gsec p{margin:0 0 10px}
+.gsec ul,.gsec ol{margin:0 0 12px;padding-left:20px;list-style:disc}
+.gsec ol{list-style:decimal}
+.mdtable{overflow-x:auto;margin:0 0 14px}
+.mdtable table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.5}
+.mdtable th,.mdtable td{border:1px solid #e6e0d4;padding:7px 10px;text-align:left;vertical-align:top;min-width:96px}
+.mdtable th{background:var(--teal-d);color:#fff}

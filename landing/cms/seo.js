@@ -94,7 +94,7 @@ async function pageData(p, base) {
     out.ld.push(crumbs(base, [['Home', '/'], [label, '/' + m[1]], [name, p]]));
     const id = { destinations: 'destdetail', accommodations: 'accdetail', blogs: 'postdetail' }[m[1]];
     out.h1 = name;
-    out.body[id] = `<article class="ssr"><h2>${esc(name)}</h2>${String(text).split(/\n{2,}|\n/).filter(Boolean).map(x => '<p>' + esc(x) + '</p>').join('')}</article>`;
+    out.body[id] = `<article class="ssr"><h2>${esc(name)}</h2>${String(text).split(/\n{2,}|\n/).filter(Boolean).map(x => '<p>' + esc(x) + '</p>').join('')}${d.guide ? require('../js/md.js').render(d.guide) : ''}</article>`;
     return out;
   }
   const meta = PAGES[p];

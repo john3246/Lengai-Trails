@@ -13,6 +13,7 @@ const S = {
   destinations: { label: 'Destinations', single: 'Destination', title: 'name', slug: 'name', attach: true, preview: 'destination', publicStatus: 'published', statuses: draftPub, fields: [
     { k: 'name', l: 'Name', t: 'text', req: 1, g: 'main' }, { k: 'summary', l: 'Short summary (shown on cards)', t: 'textarea', max: 400, g: 'main' },
     { k: 'description', l: 'Overview', t: 'md', g: 'main' }, { k: 'getting_there', l: 'Getting there', t: 'md', g: 'main' },
+    { k: 'guide', l: 'Full guide (each # heading becomes a section)', t: 'md', g: 'main' },
     { k: 'slug', l: 'URL slug', t: 'text', g: 'side' }, { k: 'region', l: 'Region', t: 'select', o: ['Northern Tanzania', 'Southern Tanzania', 'The Coast', 'Mountains'], g: 'side' },
     { k: 'keyword', l: 'Keyword that finds related packages', t: 'text', g: 'side' },
     { k: 'best_time', l: 'Best time to visit', t: 'text', g: 'side' }, { k: 'high_season', l: 'High season', t: 'text', g: 'side' }, { k: 'best_weather', l: 'Weather', t: 'text', g: 'side' },
