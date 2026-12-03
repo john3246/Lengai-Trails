@@ -86,7 +86,7 @@ async function pageData(p, base) {
     const text = d.description || d.body || d.excerpt || d.summary || '';
     const url = base + p;
     out.title = clip(name, 55) + (m[1] === 'blogs' ? ' | Tanzania Safari Guide | ' : m[1] === 'destinations' ? ' Safari Guide | ' : ' | ') + BRAND;
-    out.desc = clip(d.excerpt || d.summary || text, 158); out.image = d.image;
+    out.desc = clip([d.excerpt, d.summary].find(x => x && String(x).length >= 90) || text || d.summary, 158); out.image = d.image;
     const label = { destinations: 'Destinations', accommodations: 'Accommodations', blogs: 'Guides' }[m[1]];
     if (m[1] === 'blogs') out.ld.push({ '@context': 'https://schema.org', '@type': 'Article', headline: name, description: out.desc, image: abs(base, d.image), url, mainEntityOfPage: url, datePublished: d.published_at || undefined, author: { '@id': base + '/#org' }, publisher: { '@id': base + '/#org' } });
     else if (m[1] === 'destinations') out.ld.push({ '@context': 'https://schema.org', '@type': 'TouristDestination', name, description: out.desc, url, image: abs(base, d.image) });

@@ -12,7 +12,7 @@ const slugify = s => String(s || '').toLowerCase().replace(/&/g, 'and').replace(
 async function run(pool) {
   await ddl.ensure(pool);
   const done = (await pool.query("SELECT value FROM settings WHERE key = 'relational_v1'")).rows[0];
-  if (done) { await seedGuides(pool); await rewriteTours(pool); await rewriteItineraries(pool); return; }
+  if (done) { await seedGuides(pool); await seedPhotos(pool); await rewriteTours(pool); await rewriteItineraries(pool); await destinationGuides(pool); await lodgeText(pool); return; }
   const hasLegacy = async t => (await pool.query('SELECT to_regclass($1) r', [t])).rows[0].r;
   const c = await pool.connect();
   try {
@@ -76,8 +76,11 @@ async function run(pool) {
   } catch (e) { await c.query('ROLLBACK'); throw e; } finally { c.release(); }
   await seedDestinations(pool);
   await seedGuides(pool);
+  await seedPhotos(pool);
   await rewriteTours(pool);
   await rewriteItineraries(pool);
+  await destinationGuides(pool);
+  await lodgeText(pool);
 }
 // A fresh install gets the full destination guides from data/content-destinations.json (original text), once.
 async function seedDestinations(pool) {
@@ -96,6 +99,13 @@ async function seedGuides(pool) {
   for (const f of fs.readdirSync(dir).filter(x => x.endsWith('.md')))
     await pool.query("UPDATE cms_destinations SET guide = $1, updated_at = now() WHERE slug = $2 AND (guide IS NULL OR guide = '')", [fs.readFileSync(path.join(dir, f), 'utf8'), f.slice(0, -3)]);
   await pool.query("INSERT INTO settings (key, value) VALUES ('dest_guides_v1', '1') ON CONFLICT (key) DO NOTHING");
+}
+// Destination cover photos (assets/img/dest-<slug>.webp), swapped in once over the original stock pictures.
+async function seedPhotos(pool) {
+  if ((await pool.query("SELECT value FROM settings WHERE key = 'dest_photos_v1'")).rows[0]) return;
+  for (const slug of ['serengeti', 'tarangire', 'arusha-national-park', 'kilimanjaro'])
+    await pool.query("UPDATE cms_destinations SET image = $1, updated_at = now() WHERE slug = $2 AND (image IS NULL OR image LIKE 'assets/img/%')", ['assets/img/dest-' + slug + '.webp', slug]);
+  await pool.query("INSERT INTO settings (key, value) VALUES ('dest_photos_v1', '1') ON CONFLICT (key) DO NOTHING");
 }
 // Original wording for package titles, overviews and highlights (data/rewrite-v1.json), applied once to the live tables.
 async function rewriteTours(pool) {
@@ -136,5 +146,33 @@ async function rewriteItineraries(pool) {
     await c.query("INSERT INTO settings (key, value) VALUES ('rewrite_itin_v1', '1') ON CONFLICT (key) DO NOTHING");
     await c.query('COMMIT'); console.log('[cms] rewrote itineraries for ' + Object.keys(rw).length + ' packages');
   } catch (e) { await c.query('ROLLBACK'); throw e; } finally { c.release(); }
+}
+// Fuller destination guides (data/destination-guides-v1.json): expands thin pages and adds Ndutu and Stone Town, once.
+async function destinationGuides(pool) {
+  const f = require('path').join(process.env.DATA_DIR || require('path').join(__dirname, '..', 'data'), 'destination-guides-v1.json');
+  const fs = require('fs'); if (!fs.existsSync(f)) return;
+  if ((await pool.query("SELECT value FROM settings WHERE key = 'dest_expand_v1'")).rows[0]) return;
+  const store = require('./store'), user = { email: 'seed' };
+  for (const d of JSON.parse(fs.readFileSync(f, 'utf8'))) {
+    const lists = Object.fromEntries(Object.entries(d.lists || {}).filter(([, v]) => v.length));
+    const row = await store.bySlug('destinations', d.slug, { drafts: true });
+    if (row && row.guide) delete d.guide; // keep a long guide that was loaded from data/guides
+    await store.save('destinations', { ...d, lists, status: 'published' }, row ? row.id : null, user);
+  }
+  await pool.query("INSERT INTO settings (key, value) VALUES ('dest_expand_v1', '1') ON CONFLICT (key) DO NOTHING");
+  console.log('[cms] expanded destination guides');
+}
+// Descriptions and a cover picture for every lodge, camp and hotel that has none (data/content-lodges.json), once.
+async function lodgeText(pool) {
+  const f = require('path').join(process.env.DATA_DIR || require('path').join(__dirname, '..', 'data'), 'content-lodges.json');
+  const fs = require('fs'); if (!fs.existsSync(f)) return;
+  if ((await pool.query("SELECT value FROM settings WHERE key = 'lodge_text_v1'")).rows[0]) return;
+  for (const [slug, text] of Object.entries(JSON.parse(fs.readFileSync(f, 'utf8'))))
+    await pool.query("UPDATE cms_accommodations SET description = $1, updated_at = now() WHERE slug = $2 AND (description IS NULL OR description = '')", [text, slug]);
+  const pics = [['serengeti', 'serengeti-02.webp'], ['ngorongoro', 'ngorongoro-02-card.webp'], ['manyara', 'tarangire-13-card.webp'], ['tarangire', 'tarangire-01-card.webp'], ['natron', 'kilimanjaro-04-card.webp'], ['eyasi', 'tarangire-15-card.webp'], ['arusha', 'kilimanjaro-06-card.webp'], ['karatu', 'ngorongoro-09-card.webp']];
+  for (const [k, img] of pics)
+    await pool.query("UPDATE cms_accommodations SET image = $1, updated_at = now() WHERE (image IS NULL OR image = '') AND lower(location) LIKE $2", ['assets/img/' + img, '%' + k + '%']);
+  await pool.query("INSERT INTO settings (key, value) VALUES ('lodge_text_v1', '1') ON CONFLICT (key) DO NOTHING");
+  console.log('[cms] added lodge descriptions and pictures');
 }
 module.exports = { run };

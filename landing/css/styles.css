@@ -1011,3 +1011,5 @@ body{background:#fff}
 .mdtable table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.5}
 .mdtable th,.mdtable td{border:1px solid #e6e0d4;padding:7px 10px;text-align:left;vertical-align:top;min-width:96px}
 .mdtable th{background:var(--teal-d);color:#fff}
+/* keep the summit in view when this photo is cropped */
+.phero__bg[src$="dest-kilimanjaro.webp"],.dcard__img img[src$="dest-kilimanjaro.webp"]{object-position:center 15%}
