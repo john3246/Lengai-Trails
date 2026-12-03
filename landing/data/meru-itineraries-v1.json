@@ -1,0 +1,112 @@
+{
+  "mount-meru-hiking-safari-via-momella-gate-joining": {
+    "title": "3-Day Mount Meru Climb from Momella Gate (Shared)",
+    "days": 3,
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Momella Gate to Miriakamba Hut",
+        "body": [
+          "After a morning pickup in Arusha you drive to Momella Gate and sign in with the park. An armed ranger joins your guide, because the lower slopes are real buffalo and elephant country. The trail climbs through forest and open glades where giraffe, zebra and warthog often graze beside the path, and you reach Miriakamba Hut in the afternoon. Use the late light to look over the crater from the hut and rest before tomorrow."
+        ],
+        "meta": { "Elevation": "1,500 m to 2,514 m", "Walking time": "About 4 to 5 hours", "Accommodation": "Miriakamba Hut", "Meals": "Lunch and dinner" }
+      },
+      {
+        "day": 2,
+        "title": "Miriakamba Hut to Saddle Hut",
+        "body": [
+          "The path steepens as the forest gives way to heath and open moorland. You climb steadily to Saddle Hut, sitting below the main cone, and arrive with the afternoon free. Most climbers use it for a short acclimatisation walk toward Little Meru before an early dinner and bed. Your guide wakes you around midnight for the summit push."
+        ],
+        "meta": { "Elevation": "2,514 m to 3,570 m", "Walking time": "About 4 to 5 hours", "Accommodation": "Saddle Hut", "Meals": "Breakfast, lunch and dinner" }
+      },
+      {
+        "day": 3,
+        "title": "Summit at sunrise and descent to the gate",
+        "body": [
+          "You set out by headlamp around 1am and follow the narrow crater rim toward Socialist Peak, with steep drops on one side and the ash cone far below on the other. The final ridge is steady rather than technical, and the reward is first light across the plains with Kilimanjaro rising out of the clouds. After photographs at the summit you return to Saddle Hut for a hot breakfast, then continue down through Miriakamba and out to Momella Gate. A vehicle takes you back to Arusha in the late afternoon."
+        ],
+        "meta": { "Elevation": "3,570 m to 4,566 m, then down to 1,500 m", "Walking time": "About 10 to 12 hours in all", "Accommodation": "Hotel in Arusha, if booked with us", "Meals": "Breakfast, packed lunch" }
+      }
+    ],
+    "inclusions": [
+      "Park entrance and hut fees for the climb",
+      "Armed park ranger and an English-speaking mountain guide",
+      "Porters for the group gear and food",
+      "Hut accommodation on the mountain",
+      "Meals on the mountain, as listed in the itinerary",
+      "Transfers between Arusha and Momella Gate",
+      "Drinking water during the trek"
+    ],
+    "exclusions": [
+      "International and internal flights",
+      "Travel insurance and visa fees",
+      "Tips for the guide, ranger and porters",
+      "Sleeping bag and personal trekking gear (rental available on request)",
+      "Drinks and snacks beyond those provided",
+      "Hotel nights in Arusha unless booked with us"
+    ],
+    "notes": [
+      "This is a shared departure, so you hike with other travellers in a small group.",
+      "The summit night is cold and starts around 1am. Bring a warm jacket, gloves and a headlamp.",
+      "Hut beds are basic bunks with mattresses. A sleeping bag is needed."
+    ]
+  },
+  "4-day-mount-meru-hiking-safari-via-momella-gate-joining": {
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Momella Gate to Miriakamba Hut",
+        "body": [
+          "Your guide collects you in Arusha and drives to Momella Gate for registration. With an armed ranger beside you, the trail climbs through montane forest and grassy clearings where buffalo, giraffe and monkeys are often close to the path. You arrive at Miriakamba Hut in the afternoon, with time to rest, eat and watch the light fade over the crater."
+        ],
+        "meta": { "Elevation": "1,500 m to 2,514 m", "Walking time": "About 4 to 5 hours", "Accommodation": "Miriakamba Hut", "Meals": "Lunch and dinner" }
+      },
+      {
+        "day": 2,
+        "title": "Miriakamba Hut to Saddle Hut",
+        "body": [
+          "A steady climb takes you out of the forest and onto open heath, with wide views over Momella's lakes and the plains beyond. You reach Saddle Hut in time for lunch. In the afternoon an easy walk toward Little Meru helps your body adjust to the height, and you turn in early."
+        ],
+        "meta": { "Elevation": "2,514 m to 3,570 m", "Walking time": "About 4 to 5 hours", "Accommodation": "Saddle Hut", "Meals": "Breakfast, lunch and dinner" }
+      },
+      {
+        "day": 3,
+        "title": "Summit day and back to Miriakamba",
+        "body": [
+          "Around 1am you start the summit climb by headlamp, following the narrow crater rim up to Socialist Peak. The ridge is exposed but not technical, and the sun comes up over Kilimanjaro as you stand on top. You return to Saddle Hut for breakfast and a short rest, then walk down to Miriakamba Hut for a second night, much warmer and thicker in the air."
+        ],
+        "meta": { "Elevation": "3,570 m to 4,566 m, then down to 2,514 m", "Walking time": "About 9 to 10 hours", "Accommodation": "Miriakamba Hut", "Meals": "Breakfast, lunch and dinner" }
+      },
+      {
+        "day": 4,
+        "title": "Descent to Momella Gate",
+        "body": [
+          "A relaxed final morning on easy trail brings you back through the forest to Momella Gate, where animals are often waiting at the clearings. You collect your certificate from the rangers and drive back to Arusha by early afternoon."
+        ],
+        "meta": { "Elevation": "2,514 m to 1,500 m", "Walking time": "About 3 hours", "Accommodation": "Hotel in Arusha, if booked with us", "Meals": "Breakfast and lunch" }
+      }
+    ],
+    "inclusions": [
+      "Park entrance and hut fees for the climb",
+      "Armed park ranger and an English-speaking mountain guide",
+      "Porters for the group gear and food",
+      "Hut accommodation for three nights on the mountain route",
+      "Meals on the mountain, as listed in the itinerary",
+      "Transfers between Arusha and Momella Gate",
+      "Drinking water during the trek"
+    ],
+    "exclusions": [
+      "International and internal flights",
+      "Travel insurance and visa fees",
+      "Tips for the guide, ranger and porters",
+      "Sleeping bag and personal trekking gear (rental available on request)",
+      "Drinks and snacks beyond those provided",
+      "Hotel nights in Arusha unless booked with us"
+    ],
+    "notes": [
+      "This is a shared departure, so you hike with other travellers in a small group.",
+      "The extra night at Miriakamba makes the descent easier on the knees than the three-day version.",
+      "The summit night is cold and starts around 1am. Bring a warm jacket, gloves and a headlamp."
+    ]
+  }
+}

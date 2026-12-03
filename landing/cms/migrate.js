@@ -12,7 +12,7 @@ const slugify = s => String(s || '').toLowerCase().replace(/&/g, 'and').replace(
 async function run(pool) {
   await ddl.ensure(pool);
   const done = (await pool.query("SELECT value FROM settings WHERE key = 'relational_v1'")).rows[0];
-  if (done) { await seedGuides(pool); await seedPhotos(pool); await rewriteTours(pool); await rewriteItineraries(pool); await destinationGuides(pool); await lodgeText(pool); return; }
+  if (done) { await seedGuides(pool); await seedPhotos(pool); await rewriteTours(pool); await rewriteItineraries(pool); await meruItineraries(pool); await destinationGuides(pool); await lodgeText(pool); return; }
   const hasLegacy = async t => (await pool.query('SELECT to_regclass($1) r', [t])).rows[0].r;
   const c = await pool.connect();
   try {
@@ -79,6 +79,7 @@ async function run(pool) {
   await seedPhotos(pool);
   await rewriteTours(pool);
   await rewriteItineraries(pool);
+  await meruItineraries(pool);
   await destinationGuides(pool);
   await lodgeText(pool);
 }
@@ -145,6 +146,32 @@ async function rewriteItineraries(pool) {
     }
     await c.query("INSERT INTO settings (key, value) VALUES ('rewrite_itin_v1', '1') ON CONFLICT (key) DO NOTHING");
     await c.query('COMMIT'); console.log('[cms] rewrote itineraries for ' + Object.keys(rw).length + ' packages');
+  } catch (e) { await c.query('ROLLBACK'); throw e; } finally { c.release(); }
+}
+// Day-by-day plans, inclusions and notes for the two Mount Meru packages that had none (data/meru-itineraries-v1.json), once.
+async function meruItineraries(pool) {
+  const f = require('path').join(process.env.DATA_DIR || require('path').join(__dirname, '..', 'data'), 'meru-itineraries-v1.json');
+  const fs = require('fs'); if (!fs.existsSync(f)) return;
+  if ((await pool.query("SELECT value FROM settings WHERE key = 'meru_itin_v1'")).rows[0]) return;
+  const rw = JSON.parse(fs.readFileSync(f, 'utf8')), c = await pool.connect();
+  try {
+    await c.query('BEGIN');
+    for (const [slug, r] of Object.entries(rw)) {
+      const t = (await c.query('SELECT id FROM cms_tours WHERE slug = $1', [slug])).rows[0]; if (!t) continue;
+      if (r.title) await c.query('UPDATE cms_tours SET title = $1 WHERE id = $2', [r.title, t.id]);
+      if (r.days) await c.query('UPDATE cms_tours SET days = $1 WHERE id = $2', [r.days, t.id]);
+      await c.query('DELETE FROM cms_tour_days WHERE tour_id = $1', [t.id]);
+      for (const d of r.itinerary) {
+        const dr = await c.query('INSERT INTO cms_tour_days (tour_id, day, title) VALUES ($1,$2,$3) RETURNING id', [t.id, d.day, d.title]);
+        for (let i = 0; i < d.body.length; i++) await c.query('INSERT INTO cms_tour_day_text (day_id, pos, body) VALUES ($1,$2,$3)', [dr.rows[0].id, i, d.body[i]]);
+        let j = 0; for (const [k, v] of Object.entries(d.meta || {})) await c.query('INSERT INTO cms_tour_day_meta (day_id, pos, k, v) VALUES ($1,$2,$3,$4)', [dr.rows[0].id, j++, k, v]);
+      }
+      await c.query("DELETE FROM cms_tour_text WHERE tour_id = $1 AND kind IN ('inclusion','exclusion','note')", [t.id]);
+      for (const [kind, list] of [['inclusion', r.inclusions], ['exclusion', r.exclusions], ['note', r.notes]])
+        for (let i = 0; i < (list || []).length; i++) await c.query('INSERT INTO cms_tour_text (tour_id, kind, pos, body) VALUES ($1,$2,$3,$4)', [t.id, kind, i, list[i]]);
+    }
+    await c.query("INSERT INTO settings (key, value) VALUES ('meru_itin_v1', '1') ON CONFLICT (key) DO NOTHING");
+    await c.query('COMMIT'); console.log('[cms] added Mount Meru itineraries');
   } catch (e) { await c.query('ROLLBACK'); throw e; } finally { c.release(); }
 }
 // Fuller destination guides (data/destination-guides-v1.json): expands thin pages and adds Ndutu and Stone Town, once.
