@@ -84,6 +84,28 @@ const S = {
     { k: 'title', l: 'Task', t: 'text', req: 1, g: 'main' }, { k: 'notes', l: 'Notes', t: 'textarea', max: 5000, g: 'main' },
     { k: 'assignee', l: 'Assigned to', t: 'text', g: 'side' }, { k: 'due', l: 'Due date', t: 'date', g: 'side' }, { k: 'status', l: 'Status', t: 'select', o: ['todo', 'doing', 'done'], g: 'side' }] },
 
+  regions: { label: 'Regions', single: 'Region', title: 'name', publicStatus: 'published', statuses: draftPub, fields: [
+    { k: 'name', l: 'Region name', t: 'text', req: 1, g: 'main' }, { k: 'intro', l: 'Short introduction (shown above the destinations)', t: 'textarea', max: 600, g: 'main' },
+    { k: 'sort', l: 'Order on the page', t: 'number', g: 'side' }, { k: 'image', l: 'Picture', t: 'image', g: 'side' }, { k: 'status', l: 'Status', t: 'select', o: draftPub, g: 'side' }] },
+
+  categories: { label: 'Trip categories', single: 'Category', title: 'name', slug: 'name', publicStatus: 'published', statuses: draftPub, fields: [
+    { k: 'name', l: 'Name', t: 'text', req: 1, g: 'main' }, { k: 'intro', l: 'Short introduction', t: 'textarea', max: 500, g: 'main' }, { k: 'body', l: 'Longer text under the trips (optional)', t: 'md', g: 'main' },
+    { k: 'slug', l: 'URL slug (the page is /collections/slug)', t: 'text', g: 'side' }, { k: 'rule_type', l: 'Which trips belong here', t: 'select', o: ['Style tag', 'Trip type'], g: 'side' },
+    { k: 'rule_value', l: 'Tag (e.g. luxury, migration) or type (safari, group, trekking)', t: 'text', g: 'side' },
+    { k: 'sort', l: 'Order', t: 'number', g: 'side' }, { k: 'image', l: 'Picture', t: 'image', g: 'side' }, { k: 'status', l: 'Status', t: 'select', o: draftPub, g: 'side' },
+    { k: 'seo_title', l: 'SEO title', t: 'text', max: 120, g: 'seo' }, { k: 'seo_description', l: 'SEO description', t: 'textarea', max: 300, g: 'seo' }] },
+
+  pages: { label: 'Pages', single: 'Page', title: 'title', slug: 'title', attach: true, publicStatus: 'published', statuses: draftPub, fields: [
+    { k: 'title', l: 'Page title', t: 'text', req: 1, g: 'main' }, { k: 'summary', l: 'Line under the title', t: 'textarea', max: 300, g: 'main' }, { k: 'body', l: 'Page text', t: 'md', g: 'main' },
+    { k: 'slug', l: 'URL slug (the page is /pages/slug)', t: 'text', g: 'side' }, { k: 'image', l: 'Top picture', t: 'image', g: 'side' }, { k: 'status', l: 'Status', t: 'select', o: draftPub, g: 'side' },
+    { k: 'seo_title', l: 'SEO title', t: 'text', max: 120, g: 'seo' }, { k: 'seo_description', l: 'SEO description', t: 'textarea', max: 300, g: 'seo' }] },
+
+  menus: { label: 'Menu links', single: 'Menu link', title: 'label', publicStatus: 'published', statuses: draftPub, fields: [
+    { k: 'label', l: 'Link text', t: 'text', req: 1, g: 'main' }, { k: 'link', l: 'Address (/page, /page#section or https://...)', t: 'text', req: 1, g: 'main' },
+    { k: 'menu', l: 'Where it appears', t: 'select', o: ['Header', 'Footer: Explore', 'Footer: Support', 'Footer: Company'], g: 'side' },
+    { k: 'parent', l: 'Drop-down under (text of a top-level header link, or blank)', t: 'text', g: 'side' },
+    { k: 'sort', l: 'Order', t: 'number', g: 'side' }, { k: 'status', l: 'Status', t: 'select', o: draftPub, g: 'side' }] },
+
   redirects: { label: 'Redirects', single: 'Redirect', title: 'from_path', fields: [
     { k: 'from_path', l: 'Old address (e.g. /old-page)', t: 'text', req: 1, g: 'main' }, { k: 'to_path', l: 'Send visitors to (/new-page or https://…)', t: 'text', req: 1, g: 'main' },
     { k: 'code', l: 'Type', t: 'select', o: ['301', '302'], g: 'side' }, { k: 'hits', l: 'Times used', t: 'number', g: 'side' }] },

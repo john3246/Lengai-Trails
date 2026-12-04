@@ -25,6 +25,8 @@ const readBody = (req, limit = 1e6) => new Promise((resolve, reject) => {
   req.on('error', reject);
 });
 const redirects = require('./redirects');
+const menus = require('./menus');
+const regions = require('./regions');
 const audit = (u, action, entity, detail) => run('INSERT INTO audit ("user", action, entity, detail) VALUES (?,?,?,?)', u && u.email || 'system', action, entity, String(detail || '').slice(0, 300)).catch(() => {});
 const repoOf = kind => {
   if (kind === 'tours') return { one: id => tours.one(id), list: q => tours.list(q), save: (b, id, u) => tours.save(b, id, u), remove: ids => tours.remove(ids), status: (ids, s) => tours.setStatus(ids, s), dup: (id, u) => tours.duplicate(id, u), title: r => r.title };
@@ -130,7 +132,7 @@ async function admin(req, res, url) {
     const user = await auth.current(req);
     if (p[0] === 'logout' && m === 'POST') return send(res, 200, { ok: true }, { 'Set-Cookie': await auth.logout(req) });
     if (!user) return send(res, 401, { error: 'Not signed in' });
-    if (m !== 'GET') res.on('finish', redirects.invalidate); // a saved redirect takes effect straight away
+    if (m !== 'GET') res.on('finish', () => { redirects.invalidate(); menus.invalidate(); if (p[1] === 'regions') regions.refresh(); }); // a saved redirect takes effect straight away
     if (m !== 'GET') { if (!auth.csrfOk(req, user)) return send(res, 403, { error: 'Your session check failed. Reload the page and try again.' }); need(user, 2); if (user.via === 'key' && user.role !== 'editor') throw httpErr(403, 'This API key is read-only.'); }
 
     if (p[0] === 'me') return send(res, 200, { user: { id: user.id, email: user.email, name: user.name, role: user.role }, csrf: user.csrf, schema: Object.fromEntries(Object.entries(S).map(([k, v]) => [k, { label: v.label, single: v.single, title: v.title, fields: v.fields, lists: v.lists, attach: !!v.attach, preview: !!v.preview, statuses: v.statuses, publicStatus: v.publicStatus || null, admin: !!v.admin, ops: !!v.ops, special: v.special || null }])) });

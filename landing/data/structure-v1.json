@@ -1,0 +1,395 @@
+{
+ "menus": [
+  {
+   "menu": "Header",
+   "label": "Home",
+   "parent": "",
+   "sort": 1,
+   "status": "published",
+   "link": "/"
+  },
+  {
+   "menu": "Header",
+   "label": "Destinations",
+   "parent": "",
+   "sort": 2,
+   "status": "published",
+   "link": "/destinations"
+  },
+  {
+   "menu": "Header",
+   "label": "Northern Tanzania",
+   "parent": "Destinations",
+   "sort": 3,
+   "status": "published",
+   "link": "/destinations#northern"
+  },
+  {
+   "menu": "Header",
+   "label": "Southern Tanzania",
+   "parent": "Destinations",
+   "sort": 4,
+   "status": "published",
+   "link": "/destinations#southern"
+  },
+  {
+   "menu": "Header",
+   "label": "The Coast",
+   "parent": "Destinations",
+   "sort": 5,
+   "status": "published",
+   "link": "/destinations#coast"
+  },
+  {
+   "menu": "Header",
+   "label": "Mountains",
+   "parent": "Destinations",
+   "sort": 6,
+   "status": "published",
+   "link": "/destinations#mountains"
+  },
+  {
+   "menu": "Header",
+   "label": "Safaris",
+   "parent": "",
+   "sort": 7,
+   "status": "published",
+   "link": "/safaris"
+  },
+  {
+   "menu": "Header",
+   "label": "All safaris",
+   "parent": "Safaris",
+   "sort": 8,
+   "status": "published",
+   "link": "/safaris"
+  },
+  {
+   "menu": "Header",
+   "label": "Migration",
+   "parent": "Safaris",
+   "sort": 9,
+   "status": "published",
+   "link": "/safaris?style=migration"
+  },
+  {
+   "menu": "Header",
+   "label": "Luxury",
+   "parent": "Safaris",
+   "sort": 10,
+   "status": "published",
+   "link": "/safaris?style=luxury"
+  },
+  {
+   "menu": "Header",
+   "label": "Midrange",
+   "parent": "Safaris",
+   "sort": 11,
+   "status": "published",
+   "link": "/safaris?style=midrange"
+  },
+  {
+   "menu": "Header",
+   "label": "Budget",
+   "parent": "Safaris",
+   "sort": 12,
+   "status": "published",
+   "link": "/safaris?style=budget"
+  },
+  {
+   "menu": "Header",
+   "label": "Family",
+   "parent": "Safaris",
+   "sort": 13,
+   "status": "published",
+   "link": "/safaris?style=family"
+  },
+  {
+   "menu": "Header",
+   "label": "Honeymoon",
+   "parent": "Safaris",
+   "sort": 14,
+   "status": "published",
+   "link": "/safaris?style=honeymoon"
+  },
+  {
+   "menu": "Header",
+   "label": "All Packages",
+   "parent": "",
+   "sort": 15,
+   "status": "published",
+   "link": "/packages"
+  },
+  {
+   "menu": "Header",
+   "label": "Private safaris",
+   "parent": "All Packages",
+   "sort": 16,
+   "status": "published",
+   "link": "/packages?c=safari"
+  },
+  {
+   "menu": "Header",
+   "label": "Group & joining",
+   "parent": "All Packages",
+   "sort": 17,
+   "status": "published",
+   "link": "/packages?c=group"
+  },
+  {
+   "menu": "Header",
+   "label": "Trekking",
+   "parent": "All Packages",
+   "sort": 18,
+   "status": "published",
+   "link": "/packages?c=trekking"
+  },
+  {
+   "menu": "Header",
+   "label": "Group Safari",
+   "parent": "",
+   "sort": 19,
+   "status": "published",
+   "link": "/group-safari"
+  },
+  {
+   "menu": "Header",
+   "label": "3 Day Joining Safari",
+   "parent": "Group Safari",
+   "sort": 20,
+   "status": "published",
+   "link": "/group-safari#joining"
+  },
+  {
+   "menu": "Header",
+   "label": "What is included",
+   "parent": "Group Safari",
+   "sort": 21,
+   "status": "published",
+   "link": "/group-safari#included"
+  },
+  {
+   "menu": "Header",
+   "label": "Kilimanjaro",
+   "parent": "",
+   "sort": 22,
+   "status": "published",
+   "link": "/kilimanjaro"
+  },
+  {
+   "menu": "Header",
+   "label": "Climbing routes",
+   "parent": "Kilimanjaro",
+   "sort": 23,
+   "status": "published",
+   "link": "/kilimanjaro#routes"
+  },
+  {
+   "menu": "Header",
+   "label": "Why climb with us",
+   "parent": "Kilimanjaro",
+   "sort": 24,
+   "status": "published",
+   "link": "/kilimanjaro#why"
+  },
+  {
+   "menu": "Header",
+   "label": "Contact Us",
+   "parent": "",
+   "sort": 25,
+   "status": "published",
+   "link": "/contact"
+  },
+  {
+   "menu": "Footer: Explore",
+   "label": "Climbing Kilimanjaro",
+   "parent": "",
+   "sort": 26,
+   "status": "published",
+   "link": "/kilimanjaro"
+  },
+  {
+   "menu": "Footer: Explore",
+   "label": "Tanzania safaris",
+   "parent": "",
+   "sort": 27,
+   "status": "published",
+   "link": "/safaris"
+  },
+  {
+   "menu": "Footer: Explore",
+   "label": "Zanzibar tours",
+   "parent": "",
+   "sort": 28,
+   "status": "published",
+   "link": "/safaris?style=zanzibar"
+  },
+  {
+   "menu": "Footer: Explore",
+   "label": "Destinations",
+   "parent": "",
+   "sort": 29,
+   "status": "published",
+   "link": "/destinations"
+  },
+  {
+   "menu": "Footer: Explore",
+   "label": "Accommodations",
+   "parent": "",
+   "sort": 30,
+   "status": "published",
+   "link": "/accommodations"
+  },
+  {
+   "menu": "Footer: Support",
+   "label": "FAQs",
+   "parent": "",
+   "sort": 31,
+   "status": "published",
+   "link": "/faq"
+  },
+  {
+   "menu": "Footer: Support",
+   "label": "Travel advice",
+   "parent": "",
+   "sort": 32,
+   "status": "published",
+   "link": "/blogs"
+  },
+  {
+   "menu": "Footer: Support",
+   "label": "Reviews",
+   "parent": "",
+   "sort": 33,
+   "status": "published",
+   "link": "/reviews"
+  },
+  {
+   "menu": "Footer: Support",
+   "label": "Contact us",
+   "parent": "",
+   "sort": 34,
+   "status": "published",
+   "link": "/contact"
+  },
+  {
+   "menu": "Footer: Company",
+   "label": "About us",
+   "parent": "",
+   "sort": 35,
+   "status": "published",
+   "link": "/about"
+  },
+  {
+   "menu": "Footer: Company",
+   "label": "All packages",
+   "parent": "",
+   "sort": 36,
+   "status": "published",
+   "link": "/packages"
+  },
+  {
+   "menu": "Footer: Company",
+   "label": "Group safaris",
+   "parent": "",
+   "sort": 37,
+   "status": "published",
+   "link": "/group-safari"
+  },
+  {
+   "menu": "Footer: Company",
+   "label": "Book a trip",
+   "parent": "",
+   "sort": 38,
+   "status": "published",
+   "link": "/book"
+  }
+ ],
+ "regions": [
+  {
+   "name": "Northern Tanzania",
+   "intro": "The classic safari circuit around Arusha: the Serengeti plains, the Ngorongoro Crater, Tarangire and Lake Manyara. Parks here sit a few hours apart by road, so a first trip can combine several in a week.",
+   "sort": 1
+  },
+  {
+   "name": "Southern Tanzania",
+   "intro": "Wilder and quieter than the north. Ruaha, Nyerere and Mikumi have big rivers, few vehicles and long walks with a ranger, and suit a second safari or a visitor who wants space.",
+   "sort": 2
+  },
+  {
+   "name": "The Coast",
+   "intro": "Where a safari ends. White sand, coral reefs and the old streets of Stone Town on Zanzibar, plus quieter beaches along the mainland coast.",
+   "sort": 3
+  },
+  {
+   "name": "Mountains",
+   "intro": "Africa's highest peak and the ranges around it. Kilimanjaro and Mount Meru for climbers, the Usambara hills and the Rift Valley volcanoes for walkers.",
+   "sort": 4
+  }
+ ],
+ "categories": [
+  {
+   "name": "Luxury safaris",
+   "slug": "safaris-luxury",
+   "intro": "High-end camps and lodges, private vehicles and a guide who is yours for the whole trip. For travellers who want comfort as well as wildlife.",
+   "rule_type": "Style tag",
+   "rule_value": "luxury",
+   "sort": 1,
+   "status": "published"
+  },
+  {
+   "name": "Midrange safaris",
+   "slug": "safaris-midrange",
+   "intro": "Comfortable lodges and tented camps with good service and fair prices. The most popular way to see the Northern Circuit.",
+   "rule_type": "Style tag",
+   "rule_value": "midrange",
+   "sort": 2,
+   "status": "published"
+  },
+  {
+   "name": "Great Migration safaris",
+   "slug": "safaris-migration",
+   "intro": "Trips timed to follow the wildebeest herds through the Serengeti, from the calving plains to the Mara River crossings.",
+   "rule_type": "Style tag",
+   "rule_value": "migration",
+   "sort": 3,
+   "status": "published"
+  },
+  {
+   "name": "Calving season safaris",
+   "slug": "safaris-calving",
+   "intro": "Visit the southern Serengeti and Ndutu in the early months of the year, when thousands of wildebeest calves are born each day.",
+   "rule_type": "Style tag",
+   "rule_value": "calving",
+   "sort": 4,
+   "status": "published"
+  },
+  {
+   "name": "Fly-in safaris",
+   "slug": "safaris-fly-in",
+   "intro": "Short flights between parks save hours on the road and put you in remote areas by mid-morning.",
+   "rule_type": "Style tag",
+   "rule_value": "fly-in",
+   "sort": 5,
+   "status": "published"
+  },
+  {
+   "name": "Safari and Zanzibar",
+   "slug": "safari-and-zanzibar",
+   "intro": "A few days in the bush followed by a few on the beach. Flights to the island are included where stated.",
+   "rule_type": "Style tag",
+   "rule_value": "zanzibar",
+   "sort": 6,
+   "status": "published"
+  },
+  {
+   "name": "Day trips",
+   "slug": "safaris-day-trip",
+   "intro": "One-day outings from Arusha, for travellers short on time or adding a day to a longer stay.",
+   "rule_type": "Style tag",
+   "rule_value": "day-trip",
+   "sort": 7,
+   "status": "published"
+  }
+ ]
+}

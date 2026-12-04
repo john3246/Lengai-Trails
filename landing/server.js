@@ -65,7 +65,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     // Clean URLs: /safaris, /packages/<slug>, /destinations/<slug> ... (old *.html links redirect)
-    const DETAIL = { packages: 'package', destinations: 'destination', accommodations: 'accommodation', blogs: 'post' };
+    const DETAIL = { packages: 'package', destinations: 'destination', accommodations: 'accommodation', blogs: 'post', pages: 'page', collections: 'collection' };
     const LIST = ['safaris', 'packages', 'destinations', 'accommodations', 'group-safari', 'kilimanjaro', 'blogs', 'reviews', 'faq', 'about', 'contact', 'book'];
     let rcode = 301; const redirect = to => { res.writeHead(rcode, { Location: to }); res.end(); };
     let m;
@@ -84,7 +84,7 @@ const server = http.createServer(async (req, res) => {
     const clean = p;
     if (p === '/') p = '/index.html';
     else if (LIST.includes(p.slice(1))) p = p + '.html';
-    else if ((m = p.match(/^\/(packages|destinations|accommodations|blogs)\/[^/]+$/))) p = '/' + DETAIL[m[1]] + '.html';
+    else if ((m = p.match(/^\/(packages|destinations|accommodations|blogs|pages|collections)\/[^/]+$/))) p = '/' + DETAIL[m[1]] + '.html';
     if (BLOCKED.test(p)) { redirects.log404(clean); res.writeHead(404); return res.end('Not found'); }
     const file = path.normalize(path.join(root, p));
     if (!file.startsWith(root + path.sep)) { res.writeHead(403); return res.end(); }
@@ -97,6 +97,6 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-require('./cms/db').ready.then(() => {
+require('./cms/db').ready.then(() => require('./cms/regions').refresh()).then(() => {
   server.listen(process.env.PORT || 3000, () => console.log('Lengai Trails running on port ' + (process.env.PORT || 3000) + ' — CMS at /cms'));
 }).catch(e => { console.error('[cms] database setup failed:', e.message); process.exit(1); });

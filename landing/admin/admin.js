@@ -27,6 +27,7 @@ const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]}"
 const NAV = [
   [['dashboard', 'Dashboard', 'dash'], ['traffic', 'Website traffic', 'chart']],
   [['tours', 'Tours', 'trip'], ['destinations', 'Destinations', 'pin'], ['accommodations', 'Accommodations', 'bed'], ['blog', 'Blog', 'doc'], ['faqs', 'FAQs', 'q'], ['reviews', 'Guest reviews', 'star'], ['testimonials', 'Testimonials', 'chat'], ['offers', 'Holiday offers', 'tag'], ['group', 'Group safari', 'users'], ['media', 'Media library', 'img']],
+  [['pages', 'Pages', 'doc'], ['menus', 'Menu links', 'link'], ['regions', 'Regions', 'pin'], ['categories', 'Trip categories', 'tag']],
   [['bookings', 'Bookings', 'bed', 1], ['inquiries', 'Inquiries', 'mail'], ['customers', 'Customers', 'users'], ['invoices', 'Invoices', 'bill'], ['clients', 'Client records', 'doc'], ['tasks', 'Tasks', 'check'], ['reports', 'Reports', 'chart'], ['subscribers', 'Subscribers', 'mail']],
   [['seo', 'SEO check', 'search'], ['redirects', 'Redirects', 'link'], ['notfound', 'Missing pages (404)', 'pulse']],
   [['integrations', 'Integrations', 'link'], ['keys', 'API keys', 'key'], ['users', 'Users & roles', 'users'], ['settings', 'Site settings', 'gear'], ['status', 'System status', 'pulse'], ['audit', 'Audit log', 'doc'], ['backup', 'Backup', 'out']]

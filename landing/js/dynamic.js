@@ -46,15 +46,22 @@
     api('tours?category=group').then(rows => { $('grouplist').innerHTML = rows.map(tripCard).join(''); }).catch(() => fail($('grouplist')));
   }
 
+  // ---- trip categories (collections) ----
+  el = $('colgrid');
+  if (el) { const slug = decodeURIComponent(location.pathname.split('/').filter(Boolean).pop() || '');
+    api('content/collections/' + encodeURIComponent(slug)).then(c => { setHero(c.name, c.intro, c.image); const b = $('colbody'); if (b && c.body) b.innerHTML = paras(c.body);
+      return api('tours?' + (c.rule_type === 'Trip type' ? 'category=' : 'tag=') + encodeURIComponent(c.rule_value)); })
+      .then(rows => { $('colgrid').innerHTML = rows.map(tripCard).join('') || '<p>No trips in this category yet.</p>'; }).catch(() => notFound($('colgrid'), '/packages', 'See all packages')); }
+
   // ---- destinations ----
   const short = t => String(t || '').replace(/\s*\([^)]*\)/g, '').trim();
   const DI = { tag: 'M3 12V3h9l9 9-9 9zM7.5 7.5h.01', cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', sun: 'M12 16a4 4 0 100-8 4 4 0 000 8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2' };
   const di = n => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + DI[n] + '"/></svg>';
   const destCard = d => { const href = '/destinations/' + encodeURIComponent(d.slug); return `<article class="dcard"><a class="dcard__img" href="${href}"><img src="${esc(abs(d.image || '/assets/img/serengeti-04-card.webp'))}" alt="${esc(d.name)}" loading="lazy"></a><div class="dcard__b"><div class="dcard__h"><h3><a href="${href}">${esc(d.name)}</a></h3><span class="dcard__chip">${esc(d.region)}</span></div><p class="dcard__t">${esc(d.summary)}</p><ul class="dcard__facts">${d.price_from ? `<li>${di('tag')}<span>Packages from: <b>${money(d.price_from)}</b></span></li>` : ''}${d.best_time ? `<li>${di('cal')}<span>Best time: ${esc(short(d.best_time))}</span></li>` : ''}${d.high_season ? `<li>${di('sun')}<span>High season: ${esc(short(d.high_season))}</span></li>` : ''}</ul><a class="dcard__link" href="${href}#packages">${d.tour_count ? esc(d.name) + ' tours (' + d.tour_count + ')' : 'Explore ' + esc(d.name)} &rarr;</a></div></article>`; };
   el = $('destlist');
-  if (el) api('content/destinations').then(rows => {
-    const regions = ['Northern Tanzania', 'Southern Tanzania', 'The Coast', 'Mountains'];
-    $('destlist').innerHTML = regions.filter(r => rows.some(x => x.region === r)).map(r => `<div id="${esc(r.split(' ')[0].toLowerCase().replace('the', 'coast'))}" class="sec__head" style="margin-top:26px"><div><p class="eyebrow">${esc(r)}</p><h2>${esc(r)}</h2></div></div><div class="dgrid">${rows.filter(x => x.region === r).map(destCard).join('')}</div>`).join('');
+  if (el) Promise.all([api('content/destinations'), api('content/regions').catch(() => [])]).then(([rows, regs]) => {
+    const regions = regs.length ? regs.map(r => r.name) : ['Northern Tanzania', 'Southern Tanzania', 'The Coast', 'Mountains'], intro = Object.fromEntries(regs.map(r => [r.name, r.intro]));
+    $('destlist').innerHTML = regions.filter(r => rows.some(x => x.region === r)).map(r => `<div id="${esc(r.toLowerCase().replace(/^the\s+/, '').split(/\s+/)[0])}" class="sec__head" style="margin-top:26px"><div><p class="eyebrow">${esc(r)}</p><h2>${esc(r)}</h2></div>${intro[r] ? `<p>${esc(intro[r])}</p>` : ''}</div><div class="dgrid">${rows.filter(x => x.region === r).map(destCard).join('')}</div>`).join('');
   if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
   }).catch(() => fail($('destlist')));
   el = $('destdetail');

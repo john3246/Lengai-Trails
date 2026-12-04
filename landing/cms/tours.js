@@ -50,7 +50,7 @@ async function publicList({ category, tag, sub, mention } = {}) {
   const where = ["t.status = 'published'"], args = [];
   if (category && CATS.includes(category)) { args.push(category); where.push(`t.category = $${args.length}`); }
   if (sub) { args.push(sub); where.push(`t.subcategory = $${args.length}`); }
-  if (tag) { args.push(tag); where.push(`EXISTS (SELECT 1 FROM cms_tour_tags g WHERE g.tour_id = t.id AND g.tag = $${args.length})`); }
+  if (tag) { args.push(tag); where.push(`t.id IN (SELECT g.tour_id FROM cms_tour_tags g WHERE g.tag = $${args.length})`); }
   if (mention) {
     const titleOnly = /^title:/.test(mention), k = '%' + String(mention).replace(/^title:/, '').slice(0, 80) + '%'; args.push(k);
     const n = args.length;

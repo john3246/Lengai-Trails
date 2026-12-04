@@ -12,7 +12,7 @@ const slugify = s => String(s || '').toLowerCase().replace(/&/g, 'and').replace(
 async function run(pool) {
   await ddl.ensure(pool);
   const done = (await pool.query("SELECT value FROM settings WHERE key = 'relational_v1'")).rows[0];
-  if (done) { await seedGuides(pool); await seedPhotos(pool); await rewriteTours(pool); await rewriteItineraries(pool); await meruItineraries(pool); await destinationGuides(pool); await lodgeText(pool); return; }
+  if (done) { await seedGuides(pool); await seedPhotos(pool); await rewriteTours(pool); await rewriteItineraries(pool); await meruItineraries(pool); await siteStructure(pool); await destinationGuides(pool); await lodgeText(pool); return; }
   const hasLegacy = async t => (await pool.query('SELECT to_regclass($1) r', [t])).rows[0].r;
   const c = await pool.connect();
   try {
@@ -80,6 +80,7 @@ async function run(pool) {
   await rewriteTours(pool);
   await rewriteItineraries(pool);
   await meruItineraries(pool);
+  await siteStructure(pool);
   await destinationGuides(pool);
   await lodgeText(pool);
 }
@@ -173,6 +174,17 @@ async function meruItineraries(pool) {
     await c.query("INSERT INTO settings (key, value) VALUES ('meru_itin_v1', '1') ON CONFLICT (key) DO NOTHING");
     await c.query('COMMIT'); console.log('[cms] added Mount Meru itineraries');
   } catch (e) { await c.query('ROLLBACK'); throw e; } finally { c.release(); }
+}
+// Regions, header/footer menu links and trip categories, created once from data/structure-v1.json so the new CMS screens start with what the site already shows.
+async function siteStructure(pool) {
+  const f = require('path').join(process.env.DATA_DIR || require('path').join(__dirname, '..', 'data'), 'structure-v1.json');
+  const fs = require('fs'); if (!fs.existsSync(f)) return;
+  if ((await pool.query("SELECT value FROM settings WHERE key = 'structure_v1'")).rows[0]) return;
+  const store = require('./store'), user = { email: 'seed' }, d = JSON.parse(fs.readFileSync(f, 'utf8'));
+  for (const [kind, rows] of [['regions', d.regions], ['categories', d.categories], ['menus', d.menus]])
+    if (!(await pool.query('SELECT 1 FROM cms_' + kind + ' LIMIT 1')).rows[0]) for (const r of rows) await store.save(kind, { status: 'published', ...r }, null, user).catch(e => console.warn('[cms] could not add ' + kind + ' "' + (r.name || r.label) + '": ' + e.message));
+  await pool.query("INSERT INTO settings (key, value) VALUES ('structure_v1', '1') ON CONFLICT (key) DO NOTHING");
+  console.log('[cms] added regions, menu links and trip categories');
 }
 // Fuller destination guides (data/destination-guides-v1.json): expands thin pages and adds Ndutu and Stone Town, once.
 async function destinationGuides(pool) {

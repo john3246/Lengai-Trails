@@ -4,6 +4,7 @@
 const { all } = require('./db');
 const tourRepo = require('./tours');
 const store = require('./store');
+const menus = require('./menus');
 
 const BRAND = 'Lengai Trails Expeditions';
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -78,6 +79,27 @@ async function pageData(p, base) {
       + `<p><a href="/book?package=${encodeURIComponent(t.slug)}">Book this trip</a></p></article>`;
     return out;
   }
+  if ((m = p.match(/^\/pages\/([^/]+)$/))) {
+    const g = await store.publicOne('pages', decodeURIComponent(m[1]));
+    if (!g) return { notFound: true };
+    out.title = clip(g.seo_title || g.title, 58) + ' | ' + BRAND; out.desc = clip(g.seo_description || g.summary || g.body, 158); out.image = g.image;
+    out.h1 = g.title; out.crumb = g.title; out.sub = g.summary || ''; out.heroImg = g.image;
+    out.ld.push(crumbs(base, [['Home', '/'], [g.title, p]]));
+    out.body.pagebody = require('../js/md.js').render(g.body || '');
+    return out;
+  }
+  if ((m = p.match(/^\/collections\/([^/]+)$/))) {
+    const g = await store.publicOne('categories', decodeURIComponent(m[1]));
+    if (!g) return { notFound: true };
+    out.title = clip(g.seo_title || g.name, 58) + ' | ' + BRAND; out.desc = clip(g.seo_description || g.intro, 158); out.image = g.image;
+    out.h1 = g.name; out.crumb = g.name; out.sub = g.intro || ''; out.heroImg = g.image;
+    out.ld.push(crumbs(base, [['Home', '/'], ['Packages', '/packages'], [g.name, p]]));
+    const rows = g.rule_type === 'Trip type' ? await all("SELECT slug, title, days, price_from FROM cms_tours WHERE status = 'published' AND category = ? ORDER BY sort, id", g.rule_value)
+      : await all("SELECT slug, title, days, price_from FROM cms_tours WHERE status = 'published' AND id IN (SELECT tour_id FROM cms_tour_tags WHERE tag = ?) ORDER BY sort, id", g.rule_value);
+    out.body.colgrid = linkList(rows, t => '/packages/' + t.slug, t => t.title, t => (t.price_from ? '(from USD ' + t.price_from + ')' : ''));
+    out.ld.push(itemList(base, rows));
+    return out;
+  }
   if ((m = p.match(/^\/(destinations|accommodations|blogs)\/([^/]+)$/))) {
     const kind = m[1] === 'blogs' ? 'blog' : m[1];
     const d = await store.publicOne(kind, decodeURIComponent(m[2]));
@@ -143,6 +165,10 @@ async function decorate(req, p, html) {
     ...d.ld.map(ld)
   ].join('\n');
   if (d.h1) html = html.replace(/<h1>[\s\S]*?<\/h1>/, '<h1>' + esc(d.h1) + '</h1>');
+  if (d.crumb) html = html.replace(/(id="pagecrumb">)[^<]*/, (m, a) => a + esc(d.crumb));
+  if (d.sub !== undefined) html = html.replace(/(<p id="pagesub">)[^<]*/, (m, a) => a + esc(d.sub));
+  if (d.heroImg) html = html.replace(/(class="phero__bg" src=")[^"]*/, (m, a) => a + esc(abs(base, d.heroImg)));
+  html = await menus.apply(html, p);
   html = html.replace('</head>', head + '\n</head>');
   for (const [id, inner] of Object.entries(d.body || {})) html = fill(html, id, inner);
   return { html, status };
@@ -164,6 +190,8 @@ async function sitemapXml(req) {
   for (const t of await all("SELECT slug, updated_at FROM cms_tours WHERE status = 'published' ORDER BY sort, id")) add('/packages/' + t.slug, t.updated_at, '0.9');
   for (const [kind, path] of [['destinations', 'destinations'], ['accommodations', 'accommodations'], ['blog', 'blogs']])
     for (const r of await all(`SELECT updated_at, slug FROM ${store.resource(kind).table} WHERE ${store.publicWhere(store.resource(kind))}`)) if (r.slug) add('/' + path + '/' + r.slug, r.updated_at, '0.7');
+  for (const [kind, path] of [['pages', 'pages'], ['categories', 'collections']])
+    for (const r of await all(`SELECT updated_at, slug FROM ${store.resource(kind).table} WHERE ${store.publicWhere(store.resource(kind))}`)) if (r.slug) add('/' + path + '/' + r.slug, r.updated_at, '0.6');
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.join('\n') + '\n</urlset>\n';
 }
 

@@ -10,7 +10,7 @@ const { httpErr, routeOf } = require('./util');
 const rate = new Map();
 const limited = (ip, key, max) => { const k = key + ip, now = Date.now(), a = rate.get(k) || { n: 0, t: now }; if (now - a.t > 6e4) { a.n = 0; a.t = now; } a.n++; rate.set(k, a); if (rate.size > 5000) for (const [x, v] of rate) if (now - v.t > 6e4) rate.delete(x); return a.n > max; };
 const CACHE = { 'Cache-Control': 'public, max-age=30' };
-const KINDS = { faqs: 'faqs', reviews: 'reviews', testimonials: 'testimonials', offers: 'offers', departures: 'group', blog: 'blog', destinations: 'destinations', accommodations: 'accommodations' };
+const KINDS = { faqs: 'faqs', reviews: 'reviews', testimonials: 'testimonials', offers: 'offers', departures: 'group', regions: 'regions', collections: 'categories', pages: 'pages', menus: 'menus', blog: 'blog', destinations: 'destinations', accommodations: 'accommodations' };
 
 function estimatePerPerson(t, n) {
   const tiers = (t.price_tiers || []).slice().sort((a, b) => a.pax - b.pax);
@@ -47,7 +47,7 @@ async function pub(req, res, url) {
     if (p[0] === 'content' && m === 'GET') {
       const kind = KINDS[p[1]]; if (!kind) return send(res, 404, { error: 'Unknown' });
       if (p[2]) { const r = await store.publicOne(kind, decodeURIComponent(p[2])); if (!r) return send(res, 404, { error: 'Not found' }); if (kind === 'destinations') Object.assign(r, await tours.destStats(r.keyword)); return send(res, 200, r, CACHE); }
-      let rows = await store.publicList(kind, { order: kind === 'group' ? 'departure_date' : kind === 'blog' ? 'published_at DESC NULLS LAST, id DESC' : 'id DESC' });
+      let rows = await store.publicList(kind, { order: ['regions', 'categories', 'menus'].includes(kind) ? 'sort, id' : kind === 'group' ? 'departure_date' : kind === 'blog' ? 'published_at DESC NULLS LAST, id DESC' : 'id DESC' });
       if (kind === 'destinations') rows = await Promise.all(rows.map(async ({ guide, ...r }) => ({ ...r, ...(await tours.destStats(r.keyword)) })));
       if (kind === 'group') { const today = new Date().toISOString().slice(0, 10); rows = rows.filter(r => !r.departure_date || r.departure_date >= today); }
       return send(res, 200, rows, { 'Cache-Control': 'public, max-age=30' });
