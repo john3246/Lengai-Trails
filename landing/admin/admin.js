@@ -17,9 +17,50 @@ async function api(path, opt = {}) {
   if (!r.ok) throw Object.assign(new Error(j.error || 'Request failed'), { status: r.status });
   return j;
 }
-function toast(msg, err) { const t = $('#toast'); t.textContent = msg; t.className = 'show' + (err ? ' err' : ''); clearTimeout(toast.t); toast.t = setTimeout(() => t.className = '', err ? 4200 : 2200); }
+// ---------- notifications and dialogs (no browser alert/confirm/prompt boxes) ----------
+const TI = { ok: 'M5 12.5l4.5 4.5L19 7.5', err: 'M12 8v5M12 16.5v.01M10.3 3.9L2.5 17.5A2 2 0 004.2 20.5h15.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z', info: 'M12 11v5M12 8v.01M12 21a9 9 0 100-18 9 9 0 000 18z' };
+const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+// toast(message, type): type is true / 'err' for a problem, 'info' for a neutral note, anything else is a success
+function toast(msg, type) {
+  const kind = type === true || type === 'err' ? 'err' : type === 'info' ? 'info' : 'ok';
+  let box = $('#toasts'); if (!box) { box = document.createElement('div'); box.id = 'toasts'; box.setAttribute('aria-live', 'polite'); document.body.appendChild(box); }
+  const t = document.createElement('div'); t.className = 'toast toast--' + kind; t.setAttribute('role', kind === 'err' ? 'alert' : 'status');
+  t.innerHTML = `<span class="toast__i">${svg(TI[kind])}</span><div class="toast__t"><b>${kind === 'err' ? 'Something needs attention' : kind === 'info' ? 'Note' : 'Done'}</b><span></span></div><button class="toast__x" aria-label="Dismiss" type="button">&times;</button>`;
+  t.querySelector('.toast__t span').textContent = msg;
+  const close = () => { t.classList.add('out'); setTimeout(() => t.remove(), 180); };
+  t.querySelector('.toast__x').onclick = close; box.appendChild(t); while (box.children.length > 4) box.firstChild.remove();
+  setTimeout(close, kind === 'err' ? 7000 : 3600);
+}
+// dialog({ title, message, danger, confirmText, cancelText, input: { label, placeholder, type, value, copy, hint } }) -> Promise
+// resolves true/false for plain questions, the typed text (or null) when there is an input
+function dialog(o) {
+  return new Promise(resolve => {
+    const prev = document.activeElement, id = 'dlg' + Date.now(), inp = o.input, ic = o.danger ? 'err' : 'info';
+    const ov = document.createElement('div'); ov.className = 'dlg'; ov.innerHTML = `<div class="dlg__card" role="${o.danger ? 'alertdialog' : 'dialog'}" aria-modal="true" aria-labelledby="${id}t" aria-describedby="${id}d">
+      <div class="dlg__head"><span class="dlg__i dlg__i--${ic}">${svg(TI[ic])}</span><div><h2 id="${id}t"></h2><p id="${id}d"></p></div></div>
+      ${inp ? `<label class="dlg__f"><span>${esc(inp.label || '')}</span><div class="dlg__row"><input id="${id}i" type="${inp.type || 'text'}" ${inp.copy ? 'readonly' : ''} autocomplete="off" spellcheck="false" placeholder="${esc(inp.placeholder || '')}" value="${esc(inp.value || '')}">${inp.copy ? '<button type="button" class="btn btn--sm" data-copy>Copy</button>' : ''}</div>${inp.hint ? `<small>${esc(inp.hint)}</small>` : ''}</label>` : ''}
+      <div class="dlg__foot">${o.cancelText === false ? '' : `<button type="button" class="btn" data-no>${esc(o.cancelText || 'Cancel')}</button>`}<button type="button" class="btn ${o.danger ? 'btn--danger' : 'btn--gold'}" data-yes>${esc(o.confirmText || 'OK')}</button></div></div>`;
+    ov.querySelector('h2').textContent = o.title || 'Please confirm'; ov.querySelector('p').textContent = o.message || '';
+    document.body.appendChild(ov); document.body.classList.add('noscroll'); requestAnimationFrame(() => ov.classList.add('in'));
+    const field = ov.querySelector('input'), yes = ov.querySelector('[data-yes]'), no = ov.querySelector('[data-no]');
+    const done = v => { ov.classList.remove('in'); document.body.classList.remove('noscroll'); document.removeEventListener('keydown', key, true); setTimeout(() => ov.remove(), 160); if (prev && prev.focus) prev.focus(); resolve(v); };
+    const accept = () => { if (inp && !inp.copy && inp.required !== false && !field.value.trim()) { field.classList.add('bad'); field.focus(); return; } done(inp ? (inp.copy ? true : field.value.trim()) : true); };
+    const reject = () => done(inp && !inp.copy ? null : false);
+    const key = e => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return reject(); }
+      if (e.key === 'Enter' && field && e.target === field) { e.preventDefault(); return accept(); }
+      if (e.key === 'Tab') { const f = [...ov.querySelectorAll('input,button')].filter(x => !x.disabled); if (!f.length) return; const first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
+    };
+    document.addEventListener('keydown', key, true);
+    yes.onclick = accept; if (no) no.onclick = reject; ov.addEventListener('mousedown', e => { if (e.target === ov && o.cancelText !== false) reject(); });
+    const cp = ov.querySelector('[data-copy]'); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(field.value); cp.textContent = 'Copied'; } catch { field.select(); } };
+    (field && !inp.copy ? field : o.danger && no ? no : yes).focus(); if (field && inp.copy) field.select();
+  });
+}
+const confirmBox = (message, o = {}) => dialog({ message, ...o });
+const promptBox = (message, o = {}) => dialog({ message, ...o, input: { label: o.label, placeholder: o.placeholder, type: o.type, value: o.value, hint: o.hint } });
 const guard = fn => async (...a) => { try { await fn(...a); } catch (e) { if (e.message !== 'Signed out') toast(e.message, true); } };
-Object.assign(CMS, { api, toast, guard });
+Object.assign(CMS, { api, toast, guard, dialog, confirm: confirmBox, prompt: promptBox });
 CMS.ACCEPT = '.png,.jpg,.jpeg,.webp,.gif,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.rtf,.zip';
 CMS.isImg = u => /\.(png|jpe?g|webp|gif)$/i.test(String(u || ''));
 CMS.ext = u => (String(u || '').split('.').pop() || '').toUpperCase().slice(0, 4);
@@ -60,7 +101,7 @@ async function render() {
   if (!CMS.ME) {
     try { const r = await api('me'); CMS.ME = r.user; CMS.SCHEMA = r.schema; CMS.CSRF = r.csrf; } catch { return loginView(); }
   }
-  if (CMS.dirty() && !confirm('You have unsaved changes. Leave without saving?')) { history.replaceState(null, '', CMS.lastHash); return; }
+  if (CMS.dirty() && !(await confirmBox('Your changes have not been saved yet. If you leave now they will be lost.', { title: 'Leave without saving?', confirmText: 'Leave page', cancelText: 'Stay and keep editing', danger: true }))) { history.replaceState(null, '', CMS.lastHash); return; }
   CMS.dirty = () => false; CMS.lastHash = location.hash || '#/dashboard';
   const { page, id } = route();
   try { const d = await api('dashboard'); CMS.BADGE = d.counts.newBookings; CMS.dash = d; } catch {}

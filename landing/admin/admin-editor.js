@@ -50,7 +50,7 @@ function wireMd(root, onChange, focusSet) {
     box.addEventListener('click', e => {
       const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
       if (a === 'bold') ins('**', '**', 'bold text'); else if (a === 'italic') ins('*', '*', 'italic'); else if (a === 'h2') line('# '); else if (a === 'h3') line('## '); else if (a === 'ul') line('- '); else if (a === 'ol') line('1. '); else if (a === 'quote') line('> ');
-      else if (a === 'link') { const u = prompt('Link address (https://… or /page)'); if (u) ins('[', '](' + u + ')', 'link text'); }
+      else if (a === 'link') { CMS.prompt('Where should the link go?', { title: 'Insert a link', label: 'Link address', placeholder: 'https://… or /page', confirmText: 'Insert link' }).then(u => { if (u) ins('[', '](' + u + ')', 'link text'); }); }
       else if (a === 'image') pickMedia(row => ins('![', '](/' + row.url + ')', row.alt || row.name.replace(/\.[a-z]+$/i, '')), { images: true });
       else if (a === 'split') { prev.hidden = !prev.hidden; body.classList.toggle('two', !prev.hidden); b.textContent = prev.hidden ? 'Side-by-side preview' : 'Hide preview'; refresh(); }
     });
@@ -151,7 +151,7 @@ CMS.editor = async (c, kind, id) => {
   const bl = $('#blive', c); if (bl) bl.onclick = guard(async () => { if (isNew || dirty) { const s = await save(undefined, true); if (isNew) return; } const col = $('#prevcol', c), on = col.hidden; col.hidden = !on; $('#rec', c).classList.toggle('split', on); if (on) $('#pframe', c).src = frameUrl(); });
   const rf = $('#prefresh', c); if (rf) rf.onclick = () => { $('#pframe', c).src = frameUrl() + '?t=' + Date.now(); };
   const dp = $('#bdup', c); if (dp) dp.onclick = guard(async () => { const r = await api(`duplicate/${kind}/${rec.id}`, { method: 'POST', body: {} }); CMS.dirty = () => false; toast('Copy created as a draft'); location.hash = `#/${kind}/${r.id}`; });
-  const dl = $('#bdel', c); if (dl) dl.onclick = guard(async () => { if (!confirm('Permanently delete this ' + R.single.toLowerCase() + '? This cannot be undone.')) return; await api(`r/${kind}/${rec.id}`, { method: 'DELETE' }); CMS.dirty = () => false; toast('Deleted'); location.hash = '#/' + kind; });
+  const dl = $('#bdel', c); if (dl) dl.onclick = guard(async () => { if (!(await CMS.confirm('This ' + R.single.toLowerCase() + ' will be removed for good. This cannot be undone.', { title: 'Delete this ' + R.single.toLowerCase() + '?', confirmText: 'Delete', danger: true }))) return; await api(`r/${kind}/${rec.id}`, { method: 'DELETE' }); CMS.dirty = () => false; toast('Deleted'); location.hash = '#/' + kind; });
   const first = $('[data-f]', $('#tab-content', c)); if (isNew && first) first.focus();
 };
 
@@ -224,6 +224,6 @@ async function tourEditor(c, id) {
   $('#blive', c).onclick = guard(async () => { if (isNew || dirty) { await save(undefined, true); if (isNew) return; } const col = $('#prevcol', c), on = col.hidden; col.hidden = !on; root.classList.toggle('split', on); if (on) $('#pframe', c).src = frameUrl(); });
   $('#prefresh', c).onclick = () => { $('#pframe', c).src = frameUrl() + '?t=' + Date.now(); };
   const dp = $('#bdup', c); if (dp) dp.onclick = guard(async () => { const r = await api('duplicate/tours/' + t.id, { method: 'POST', body: {} }); CMS.dirty = () => false; toast('Copy created as a draft'); location.hash = '#/tours/' + r.id; });
-  const dl = $('#bdel', c); if (dl) dl.onclick = guard(async () => { if (!confirm('Permanently delete this tour? This cannot be undone.')) return; await api('r/tours/' + t.id, { method: 'DELETE' }); CMS.dirty = () => false; toast('Deleted'); location.hash = '#/tours'; });
+  const dl = $('#bdel', c); if (dl) dl.onclick = guard(async () => { if (!(await CMS.confirm('This tour, its days and prices will be removed for good. This cannot be undone.', { title: 'Delete this tour?', confirmText: 'Delete tour', danger: true }))) return; await api('r/tours/' + t.id, { method: 'DELETE' }); CMS.dirty = () => false; toast('Deleted'); location.hash = '#/tours'; });
 }
 })();

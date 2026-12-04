@@ -15,7 +15,7 @@ routes.media = async c => {
   let t; $('#mq').oninput = e => { clearTimeout(t); t = setTimeout(() => { sessionStorage.setItem('mq', e.target.value); CMS.reload(); }, 300); };
   $$('[data-copy]', c).forEach(b => b.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(location.origin + b.dataset.copy); toast('Link copied'); });
   $$('[data-alt]', c).forEach(i => i.onchange = guard(async () => { await api('media/' + i.dataset.alt, { method: 'PUT', body: { alt: i.value } }); toast('Saved'); }));
-  $$('[data-del]', c).forEach(b => b.onclick = guard(async () => { if (confirm('Delete this file? It will be removed from anything it is attached to.')) { await api('media/' + b.dataset.del, { method: 'DELETE' }); CMS.reload(); } }));
+  $$('[data-del]', c).forEach(b => b.onclick = guard(async () => { if (await CMS.confirm('It will also be removed from every page or record it is attached to.', { title: 'Delete this file?', confirmText: 'Delete file', danger: true })) { await api('media/' + b.dataset.del, { method: 'DELETE' }); CMS.reload(); } }));
 };
 
 routes.users = async c => {
@@ -27,16 +27,16 @@ routes.users = async c => {
   $('#uf').onsubmit = guard(async e => { e.preventDefault(); await api('users', { method: 'POST', body: Object.fromEntries(new FormData(e.target)) }); toast('User added'); CMS.reload(); });
   $$('[data-role]', c).forEach(s => s.onchange = guard(async () => { await api('users/' + s.dataset.role, { method: 'PUT', body: { role: s.value } }); toast('Role updated'); }));
   $$('[data-tog]', c).forEach(b => b.onclick = guard(async () => { await api('users/' + b.dataset.tog, { method: 'PUT', body: { active: b.dataset.a === '1' ? 0 : 1 } }); CMS.reload(); }));
-  $$('[data-pw]', c).forEach(b => b.onclick = guard(async () => { const p = prompt('New password (at least 10 characters). The user will be signed out everywhere.'); if (p) { await api('users/' + b.dataset.pw, { method: 'PUT', body: { password: p } }); toast('Password reset'); } }));
-  $$('[data-del]', c).forEach(b => b.onclick = guard(async () => { if (confirm('Delete this user?')) { await api('users/' + b.dataset.del, { method: 'DELETE' }); CMS.reload(); } }));
+  $$('[data-pw]', c).forEach(b => b.onclick = guard(async () => { const p = await CMS.prompt('They will be signed out everywhere and must use the new password next time.', { title: 'Reset password', label: 'New password', type: 'password', hint: 'At least 10 characters.', confirmText: 'Reset password' }); if (p) { await api('users/' + b.dataset.pw, { method: 'PUT', body: { password: p } }); toast('Password reset'); } }));
+  $$('[data-del]', c).forEach(b => b.onclick = guard(async () => { if (await CMS.confirm('They will no longer be able to sign in to the CMS.', { title: 'Delete this user?', confirmText: 'Delete user', danger: true })) { await api('users/' + b.dataset.del, { method: 'DELETE' }); CMS.reload(); } }));
 };
 
 routes.keys = async c => {
   const rows = await api('keys');
   c.innerHTML = `<div class="ph"><div><h1>API keys</h1><p>Send a key in the <code>X-API-Key</code> header. <b>Read</b> keys can only read; <b>write</b> keys have editor access.</p></div><div class="ph__r"><select class="btn" id="ks"><option value="read">Read-only</option><option value="write">Read &amp; write</option></select><button class="btn btn--gold" id="nk">${icon('plus')} New key</button></div></div>
   <div class="tbl-wrap"><table><tr><th>Name</th><th>Key</th><th>Access</th><th>Created</th><th>Last used</th><th class="r"></th></tr>${rows.map(k => `<tr><td>${esc(k.name)}</td><td><code>${esc(k.prefix)}…</code></td><td><span class="tag ${k.scope === 'write' ? 'on' : ''}">${esc(k.scope)}</span></td><td>${fmtDate(k.created_at)}</td><td>${esc(fmtDate(k.last_used) || 'never')}</td><td class="r"><button class="btn btn--sm btn--danger" data-del="${k.id}">Revoke</button></td></tr>`).join('') || '<tr><td colspan="6" class="empty">No keys yet</td></tr>'}</table></div>`;
-  $('#nk').onclick = guard(async () => { const name = prompt('What is this key for?'); if (!name) return; const r = await api('keys', { method: 'POST', body: { name, scope: $('#ks').value } }); prompt('Copy this key now. It is shown only once:', r.key); CMS.reload(); });
-  $$('[data-del]', c).forEach(b => b.onclick = guard(async () => { if (confirm('Revoke this key?')) { await api('keys/' + b.dataset.del, { method: 'DELETE' }); CMS.reload(); } }));
+  $('#nk').onclick = guard(async () => { const name = await CMS.prompt('A short name helps you remember where the key is used.', { title: 'New API key', label: 'What is this key for?', placeholder: 'e.g. Website booking form', confirmText: 'Create key' }); if (!name) return; const r = await api('keys', { method: 'POST', body: { name, scope: $('#ks').value } }); await CMS.dialog({ title: 'Your new API key', message: 'Copy it now and keep it safe. For security it is shown only once.', input: { label: 'API key', value: r.key, copy: true }, confirmText: 'I have copied it', cancelText: false }); CMS.reload(); });
+  $$('[data-del]', c).forEach(b => b.onclick = guard(async () => { if (await CMS.confirm('Anything using this key will stop working straight away.', { title: 'Revoke this API key?', confirmText: 'Revoke key', danger: true })) { await api('keys/' + b.dataset.del, { method: 'DELETE' }); CMS.reload(); } }));
 };
 
 routes.settings = async c => {
@@ -59,7 +59,7 @@ routes.notfound = async c => {
   const rows = await api('notfound');
   c.innerHTML = `<div class="ph"><div><h1>Missing pages (404)</h1><p>Addresses visitors asked for that do not exist on the site. Add a redirect so they land on the right page.</p></div></div>
   ${rows.length ? `<div class="tbl-wrap"><table><tr><th>Address</th><th class="r">Visits</th><th>Last seen</th><th class="r">Actions</th></tr>${rows.map(r => `<tr><td><code>${esc(r.path)}</code></td><td class="r">${r.hits}</td><td>${esc(String(r.last_seen || '').slice(0, 16).replace('T', ' '))}</td><td class="r"><button class="btn btn--sm" data-rd="${esc(r.path)}">Add redirect</button> <button class="btn btn--sm" data-clr="${esc(r.path)}">Dismiss</button></td></tr>`).join('')}</table></div>` : '<div class="empty">No missing pages recorded yet.</div>'}`;
-  $$('[data-rd]', c).forEach(b => b.onclick = guard(async () => { const to = prompt('Send visitors from ' + b.dataset.rd + ' to which page? (for example /packages/...)'); if (!to) return; await api('r/redirects', { method: 'POST', body: { from_path: b.dataset.rd, to_path: to, code: '301' } }); await api('notfound?path=' + enc(b.dataset.rd), { method: 'DELETE' }); toast('Redirect added'); CMS.reload(); }));
+  $$('[data-rd]', c).forEach(b => b.onclick = guard(async () => { const to = await CMS.prompt('Visitors who open ' + b.dataset.rd + ' will be sent to the page you choose.', { title: 'Add a redirect', label: 'Send them to', placeholder: '/packages/… or https://…', confirmText: 'Add redirect' }); if (!to) return; await api('r/redirects', { method: 'POST', body: { from_path: b.dataset.rd, to_path: to, code: '301' } }); await api('notfound?path=' + enc(b.dataset.rd), { method: 'DELETE' }); toast('Redirect added'); CMS.reload(); }));
   $$('[data-clr]', c).forEach(b => b.onclick = guard(async () => { await api('notfound?path=' + enc(b.dataset.clr), { method: 'DELETE' }); CMS.reload(); }));
 };
 
