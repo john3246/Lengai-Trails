@@ -24,6 +24,7 @@ const readBody = (req, limit = 1e6) => new Promise((resolve, reject) => {
   req.on('end', () => { try { const b = chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {}; resolve(b && typeof b === 'object' ? b : {}); } catch { reject(httpErr(400, 'Bad request.')); } });
   req.on('error', reject);
 });
+const redirects = require('./redirects');
 const audit = (u, action, entity, detail) => run('INSERT INTO audit ("user", action, entity, detail) VALUES (?,?,?,?)', u && u.email || 'system', action, entity, String(detail || '').slice(0, 300)).catch(() => {});
 const repoOf = kind => {
   if (kind === 'tours') return { one: id => tours.one(id), list: q => tours.list(q), save: (b, id, u) => tours.save(b, id, u), remove: ids => tours.remove(ids), status: (ids, s) => tours.setStatus(ids, s), dup: (id, u) => tours.duplicate(id, u), title: r => r.title };
@@ -66,16 +67,18 @@ async function upload(body, user) {
 
 // ---------- reports ----------
 const MONEY = k => `COALESCE(SUM(${k}), 0)`;
+// groups rows by label (blank labels become `blank`), biggest first
+const grp = (rows, blank, name, n) => { const m = new Map(); for (const r of rows) { const k = r.k || blank; m.set(k, (m.get(k) || 0) + Number(r.visitors)); } return [...m].sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => ({ [name]: k, visitors: v })); };
 async function trafficSummary(days) {
   const since = new Date(Date.now() - (days - 1) * 864e5).toISOString().slice(0, 10);
   const rows = await all('SELECT day, COUNT(*) views, COUNT(DISTINCT vh) visitors FROM pageviews WHERE day >= ? GROUP BY day ORDER BY day', since);
-  const leadDays = new Set((await all("SELECT DISTINCT to_char(d,'YYYY-MM-DD') d FROM (SELECT created_at d FROM cms_inquiries UNION ALL SELECT created_at FROM cms_bookings) x WHERE d >= ?::date", since)).map(r => r.d));
+  const leadDays = new Set([...(await all('SELECT created_at d FROM cms_inquiries WHERE created_at >= ?::timestamptz', since)), ...(await all('SELECT created_at d FROM cms_bookings WHERE created_at >= ?::timestamptz', since))].map(r => new Date(r.d).toISOString().slice(0, 10)));
   const series = [];
   for (let i = days - 1; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10), r = rows.find(x => x.day === d); series.push({ day: d, views: r ? r.views : 0, visitors: r ? r.visitors : 0, lead: leadDays.has(d) }); }
   return { days, series,
     pages: await all('SELECT path, MAX(title) title, COUNT(DISTINCT vh) visitors, COUNT(*) views FROM pageviews WHERE day >= ? GROUP BY path ORDER BY views DESC LIMIT 12', since),
-    countries: await all("SELECT COALESCE(NULLIF(country,''),'??') country, COUNT(DISTINCT vh) visitors FROM pageviews WHERE day >= ? GROUP BY 1 ORDER BY 2 DESC LIMIT 20", since),
-    refs: await all("SELECT COALESCE(NULLIF(ref,''),'Direct') ref, COUNT(DISTINCT vh) visitors FROM pageviews WHERE day >= ? GROUP BY 1 ORDER BY 2 DESC LIMIT 8", since),
+    countries: grp(await all('SELECT country k, COUNT(DISTINCT vh) visitors FROM pageviews WHERE day >= ? GROUP BY country', since), '??', 'country', 20),
+    refs: grp(await all('SELECT ref k, COUNT(DISTINCT vh) visitors FROM pageviews WHERE day >= ? GROUP BY ref', since), 'Direct', 'ref', 8),
     devices: await all('SELECT device, COUNT(DISTINCT vh) visitors FROM pageviews WHERE day >= ? GROUP BY device', since),
     totals: await get('SELECT COUNT(*) views, COUNT(DISTINCT vh) visitors FROM pageviews WHERE day >= ?', since) };
 }
@@ -127,6 +130,7 @@ async function admin(req, res, url) {
     const user = await auth.current(req);
     if (p[0] === 'logout' && m === 'POST') return send(res, 200, { ok: true }, { 'Set-Cookie': await auth.logout(req) });
     if (!user) return send(res, 401, { error: 'Not signed in' });
+    if (m !== 'GET') res.on('finish', redirects.invalidate); // a saved redirect takes effect straight away
     if (m !== 'GET') { if (!auth.csrfOk(req, user)) return send(res, 403, { error: 'Your session check failed. Reload the page and try again.' }); need(user, 2); if (user.via === 'key' && user.role !== 'editor') throw httpErr(403, 'This API key is read-only.'); }
 
     if (p[0] === 'me') return send(res, 200, { user: { id: user.id, email: user.email, name: user.name, role: user.role }, csrf: user.csrf, schema: Object.fromEntries(Object.entries(S).map(([k, v]) => [k, { label: v.label, single: v.single, title: v.title, fields: v.fields, lists: v.lists, attach: !!v.attach, preview: !!v.preview, statuses: v.statuses, publicStatus: v.publicStatus || null, admin: !!v.admin, ops: !!v.ops, special: v.special || null }])) });
@@ -207,13 +211,41 @@ async function admin(req, res, url) {
       inquiries: await all('SELECT status, COUNT(*) n FROM cms_inquiries GROUP BY status'),
       catalog: await all('SELECT category, COUNT(*) n, MIN(price_from) min_price, MAX(price_from) max_price FROM cms_tours GROUP BY category') });
     if (p[0] === 'status') {
-      const size = await get('SELECT pg_database_size(current_database()) s, current_database() n, version() v'), tables = [];
+      const size = await get('SELECT pg_database_size(current_database()) s, current_database() n, version() v').catch(() => ({ s: 0, n: 'in-memory demo data', v: '' })), tables = [];
       for (const t of ['cms_tours', 'cms_tour_days', 'cms_destinations', 'cms_accommodations', 'cms_blog', 'cms_bookings', 'cms_inquiries', 'media', 'users', 'pageviews', 'audit']) tables.push({ table: t, rows: (await get(`SELECT COUNT(*) c FROM ${t}`)).c });
       return send(res, 200, { node: process.version, platform: os.platform() + ' ' + os.release(), uptime_s: Math.round((Date.now() - STARTED) / 1000), memory_mb: Math.round(process.memoryUsage().rss / 1048576), db: size.n + ' (' + String(size.v || '').split(' ').slice(0, 2).join(' ') + ')', db_kb: Math.round(size.s / 1024), tables, time: new Date().toISOString() });
     }
 
+    // ----- search engines: addresses that returned "not found", and a check of titles and descriptions -----
+    if (p[0] === 'notfound') {
+      if (m === 'DELETE') { await run('DELETE FROM cms_not_found WHERE path = ?', String(q.get('path') || '')); return send(res, 200, { ok: true }); }
+      return send(res, 200, await all('SELECT path, hits, last_seen FROM cms_not_found ORDER BY hits DESC, last_seen DESC LIMIT 200'));
+    }
+    if (p[0] === 'seo') {
+      const rows = [], put = (kind, base, r, text, hasImg) => {
+        const issues = [], d = String(text || '').replace(/\s+/g, ' ').trim();
+        if (String(r.title).length > 60) issues.push('Title is over 60 characters');
+        if (!d) issues.push('No description'); else if (d.length < 70) issues.push('Description is short (' + d.length + ')');;
+        if (!hasImg) issues.push('No cover picture');
+        rows.push({ kind, id: r.id, title: r.title, url: '/' + base + '/' + r.slug, status: r.status, desc_len: d.length, issues });
+      };
+      const ov = new Map((await all("SELECT tour_id, body FROM cms_tour_text WHERE kind = 'overview' ORDER BY pos")).map(x => [x.tour_id, x.body]).reverse());
+      for (const t of await all('SELECT id, slug, title, image, status FROM cms_tours ORDER BY id')) put('tours', 'packages', t, ov.get(t.id), t.image);
+      for (const r of await all('SELECT id, slug, name AS title, summary AS d, image, status FROM cms_destinations ORDER BY id')) put('destinations', 'destinations', r, r.d, r.image);
+      for (const r of await all('SELECT id, slug, name AS title, description AS d, image, status FROM cms_accommodations ORDER BY id')) put('accommodations', 'accommodations', r, r.d, r.image);
+      for (const r of await all('SELECT id, slug, title, seo_description, excerpt, image, status FROM cms_blog ORDER BY id')) put('blog', 'blogs', r, r.seo_description || r.excerpt, r.image);
+      return send(res, 200, { total: rows.length, withIssues: rows.filter(r => r.issues.length).length, rows });
+    }
+
     // ----- super admin only -----
     need(user, 4);
+    if (p[0] === 'backup' && m === 'GET') {
+      const tables = ['cms_tours', 'cms_tour_tags', 'cms_tour_text', 'cms_tour_days', 'cms_tour_day_text', 'cms_tour_day_meta', 'cms_tour_prices', 'cms_list_items', 'cms_attachments', 'media', 'settings'].concat(Object.values(S).filter(r => !r.special).map(r => r.table)), out = { made: new Date().toISOString(), tables: {} };
+      for (const t of [...new Set(tables)]) { try { out.tables[t] = await all('SELECT * FROM ' + t); } catch { /* table missing on this database */ } }
+      await audit(user, 'backup', 'download', Object.keys(out.tables).length + ' tables');
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Disposition': `attachment; filename="lengai-backup-${new Date().toISOString().slice(0, 10)}.json"`, 'Cache-Control': 'no-store' });
+      return res.end(JSON.stringify(out));
+    }
     if (p[0] === 'audit') return send(res, 200, await all('SELECT id, ts, "user", action, entity, detail FROM audit ORDER BY id DESC LIMIT 300'));
     if (p[0] === 'settings') {
       const KEYS = ['site_name', 'tagline', 'contact_email', 'contact_phone', 'address', 'currency', 'notify_email', 'seo_title', 'seo_description'];

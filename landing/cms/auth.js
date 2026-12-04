@@ -25,7 +25,7 @@ async function login(req, body) {
   const byMail = (await get('SELECT COUNT(*) c FROM login_attempts WHERE email = ? AND ok = FALSE AND ts > ?', email, now - WINDOW_MS)).c;
   if (byIp >= 12 || byMail >= 6) throw httpErr(429, 'Too many failed attempts. Please wait 15 minutes and try again.');
   const u = await get('SELECT * FROM users WHERE email = ?', email);
-  const ok = verifyPassword(password, u ? u.pass_hash : DUMMY) && u && u.active === 1 && Number(u.locked_until) < now; // always runs scrypt, so timing does not reveal which emails exist
+  const ok = verifyPassword(password, u ? u.pass_hash : DUMMY) && u && u.active === 1 && Number(u.locked_until || 0) < now; // always runs scrypt, so timing does not reveal which emails exist
   await run('INSERT INTO login_attempts (ts, ip, email, ok) VALUES (?,?,?,?)', now, ip, email, !!ok);
   await run('DELETE FROM login_attempts WHERE ts < ?', now - 24 * 3600e3);
   if (!ok) throw httpErr(401, 'Wrong email or password.');

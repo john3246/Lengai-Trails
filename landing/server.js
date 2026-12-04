@@ -7,6 +7,7 @@ const root = __dirname;
 const { admin, preview, send } = require('./cms/admin');
 const { pub } = require('./cms/public');
 const seo = require('./cms/seo');
+const redirects = require('./cms/redirects');
 const zlib = require('zlib');
 
 const types = {
@@ -24,6 +25,7 @@ async function serveHtml(req, res, file, clean) {
   let html;
   try { html = fs.readFileSync(file, 'utf8'); } catch { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('Not found'); }
   const r = await seo.decorate(req, clean, html);
+  if (r.status === 404) redirects.log404(clean);
   const h = { 'Content-Type': 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'public, max-age=0, must-revalidate' };
   const body = Buffer.from(r.html);
   if (/gzip/.test(req.headers['accept-encoding'] || '')) { h['Content-Encoding'] = 'gzip'; h.Vary = 'Accept-Encoding'; res.writeHead(r.status, h); return res.end(zlib.gzipSync(body)); }
@@ -32,7 +34,7 @@ async function serveHtml(req, res, file, clean) {
 
 function serveFile(res, file, extra = {}) {
   fs.readFile(file, (err, data) => {
-    if (err) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('Not found'); }
+    if (err) { redirects.log404(res.req && res.req.url ? res.req.url.split('?')[0] : ''); res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('Not found'); }
     res.writeHead(200, { 'Content-Type': types[path.extname(file).toLowerCase()] || 'application/octet-stream', 'X-Content-Type-Options': 'nosniff', ...extra });
     res.end(data);
   });
@@ -65,7 +67,7 @@ const server = http.createServer(async (req, res) => {
     // Clean URLs: /safaris, /packages/<slug>, /destinations/<slug> ... (old *.html links redirect)
     const DETAIL = { packages: 'package', destinations: 'destination', accommodations: 'accommodation', blogs: 'post' };
     const LIST = ['safaris', 'packages', 'destinations', 'accommodations', 'group-safari', 'kilimanjaro', 'blogs', 'reviews', 'faq', 'about', 'contact', 'book'];
-    const redirect = to => { res.writeHead(301, { Location: to }); res.end(); };
+    let rcode = 301; const redirect = to => { res.writeHead(rcode, { Location: to }); res.end(); };
     let m;
     if (p === '/index.html') return redirect('/' + url.search);
     if ((m = p.match(/^\/(package|destination|accommodation|post)\.html$/)) && url.searchParams.get('slug')) {
@@ -74,6 +76,8 @@ const server = http.createServer(async (req, res) => {
     }
     if ((m = p.match(/^\/([a-z-]+)\.html$/)) && LIST.includes(m[1])) return redirect('/' + m[1] + url.search);
     p = p.replace(/\/+$/, '') || '/';
+    const rd = await redirects.match(p); // addresses set up in the CMS under Redirects
+    if (rd) { rcode = rd.code; return redirect(rd.to); }
     if (p === '/robots.txt') return sendText(req, res, 'text/plain; charset=utf-8', Buffer.from(seo.robotsTxt(req)), { 'Cache-Control': 'public, max-age=3600' });
     if (p === '/sitemap.xml') return sendText(req, res, 'application/xml; charset=utf-8', Buffer.from(await seo.sitemapXml(req)), { 'Cache-Control': 'public, max-age=3600' });
     if (p === '/llms.txt') return sendText(req, res, 'text/plain; charset=utf-8', Buffer.from(await seo.llmsTxt(req)), { 'Cache-Control': 'public, max-age=3600' });
@@ -81,7 +85,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/') p = '/index.html';
     else if (LIST.includes(p.slice(1))) p = p + '.html';
     else if ((m = p.match(/^\/(packages|destinations|accommodations|blogs)\/[^/]+$/))) p = '/' + DETAIL[m[1]] + '.html';
-    if (BLOCKED.test(p)) { res.writeHead(404); return res.end('Not found'); }
+    if (BLOCKED.test(p)) { redirects.log404(clean); res.writeHead(404); return res.end('Not found'); }
     const file = path.normalize(path.join(root, p));
     if (!file.startsWith(root + path.sep)) { res.writeHead(403); return res.end(); }
     if (file.endsWith('.html')) return await serveHtml(req, res, file, clean);

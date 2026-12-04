@@ -39,10 +39,12 @@ const COLS = {
   invoices: [['number', 'Number', 'title'], ['customer', 'Customer'], ['amount_usd', 'Amount', 'usd'], ['due', 'Due'], ['status', 'Status', 'status']],
   clients: [['name', 'Name', 'title'], ['email', 'Email'], ['country', 'Country'], ['status', 'Status', 'status']],
   tasks: [['title', 'Task', 'title'], ['assignee', 'Assigned'], ['due', 'Due'], ['status', 'Status', 'status']],
+  redirects: [['from_path', 'Old address', 'title'], ['to_path', 'Goes to'], ['code', 'Type'], ['hits', 'Times used']],
+  subscribers: [['email', 'Email', 'title'], ['name', 'Name'], ['source', 'Source'], ['created_at', 'Joined', 'date'], ['status', 'Status', 'status']],
   integrations: [['name', 'Name', 'title'], ['type', 'Type'], ['event', 'Event'], ['active', 'State']]
 };
 const CAT = { safari: 'Private safari', group: 'Group', trekking: 'Trekking' };
-const QUICK = ['bookings', 'inquiries', 'invoices', 'tasks', 'clients', 'group'];
+const QUICK = ['subscribers', 'bookings', 'inquiries', 'invoices', 'tasks', 'clients', 'group'];
 const LIMIT = 50;
 
 CMS.list = async (c, kind) => {

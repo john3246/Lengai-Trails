@@ -54,6 +54,26 @@ routes.audit = async c => {
   const rows = await api('audit');
   c.innerHTML = `<div class="ph"><div><h1>Audit log</h1><p>The last ${rows.length} changes</p></div></div><div class="tbl-wrap"><table><tr><th>When (UTC)</th><th>User</th><th>Action</th><th>Item</th><th>Detail</th></tr>${rows.map(r => `<tr><td>${esc(String(r.ts).replace('T', ' ').slice(0, 19))}</td><td>${esc(r.user)}</td><td><span class="tag">${esc(r.action)}</span></td><td>${esc(r.entity)}</td><td>${esc(r.detail)}</td></tr>`).join('')}</table></div>`;
 };
+
+routes.notfound = async c => {
+  const rows = await api('notfound');
+  c.innerHTML = `<div class="ph"><div><h1>Missing pages (404)</h1><p>Addresses visitors asked for that do not exist on the site. Add a redirect so they land on the right page.</p></div></div>
+  ${rows.length ? `<div class="tbl-wrap"><table><tr><th>Address</th><th class="r">Visits</th><th>Last seen</th><th class="r">Actions</th></tr>${rows.map(r => `<tr><td><code>${esc(r.path)}</code></td><td class="r">${r.hits}</td><td>${esc(String(r.last_seen || '').slice(0, 16).replace('T', ' '))}</td><td class="r"><button class="btn btn--sm" data-rd="${esc(r.path)}">Add redirect</button> <button class="btn btn--sm" data-clr="${esc(r.path)}">Dismiss</button></td></tr>`).join('')}</table></div>` : '<div class="empty">No missing pages recorded yet.</div>'}`;
+  $$('[data-rd]', c).forEach(b => b.onclick = guard(async () => { const to = prompt('Send visitors from ' + b.dataset.rd + ' to which page? (for example /packages/...)'); if (!to) return; await api('r/redirects', { method: 'POST', body: { from_path: b.dataset.rd, to_path: to, code: '301' } }); await api('notfound?path=' + enc(b.dataset.rd), { method: 'DELETE' }); toast('Redirect added'); CMS.reload(); }));
+  $$('[data-clr]', c).forEach(b => b.onclick = guard(async () => { await api('notfound?path=' + enc(b.dataset.clr), { method: 'DELETE' }); CMS.reload(); }));
+};
+
+routes.seo = async c => {
+  const d = await api('seo'), only = sessionStorage.getItem('seo_only') === '1', rows = only ? d.rows.filter(r => r.issues.length) : d.rows;
+  c.innerHTML = `<div class="ph"><div><h1>SEO check</h1><p>${d.total} pages checked, ${d.withIssues} with something to fix. Titles should stay under 60 characters and descriptions at least 70 (long ones are shortened to 160 automatically).</p></div><div class="ph__r"><label class="btn"><input type="checkbox" id="so" ${only ? 'checked' : ''}> Only pages with issues</label></div></div>
+  <div class="tbl-wrap"><table><tr><th>Page</th><th>Type</th><th class="r">Description</th><th>To fix</th></tr>${rows.map(r => `<tr><td><a class="t" href="#/${r.kind}/${r.id}">${esc(r.title)}</a><small>${esc(r.url)}</small></td><td>${esc(r.kind)}</td><td class="r">${r.desc_len}</td><td>${r.issues.length ? r.issues.map(i => `<span class="tag">${esc(i)}</span>`).join(' ') : '<span class="tag on">Good</span>'}</td></tr>`).join('')}</table></div>`;
+  $('#so').onchange = e => { sessionStorage.setItem('seo_only', e.target.checked ? '1' : '0'); CMS.reload(); };
+};
+
+routes.backup = async c => {
+  c.innerHTML = `<div class="ph"><div><h1>Backup</h1><p>Download a copy of all site content (packages, destinations, lodges, posts, FAQs, offers, bookings, inquiries, settings and the media list) as one file. Keep it somewhere safe.</p></div></div>
+  <div class="panel" style="max-width:520px"><a class="btn btn--gold" href="/cms/api/backup" download>Download backup now</a><p style="margin-top:10px;color:var(--muted)">User accounts and passwords are never included.</p></div>`;
+};
 routes.profile = async c => {
   const ME = CMS.ME;
   c.innerHTML = `<div class="ph"><div><h1>My profile</h1></div></div><form class="panel" id="pf" style="max-width:480px"><label class="f"><span>Email</span><input value="${esc(ME.email)}" disabled></label><label class="f"><span>Display name</span><input name="name" value="${esc(ME.name || '')}" maxlength="80"></label><h2 style="margin-top:6px">Change password</h2><label class="f"><span>Current password</span><input type="password" name="current_password" autocomplete="current-password"></label><label class="f"><span>New password (at least 10 characters)</span><input type="password" name="new_password" autocomplete="new-password" minlength="10"></label><button class="btn btn--gold">Save</button></form>`;

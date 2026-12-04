@@ -84,6 +84,14 @@ const S = {
     { k: 'title', l: 'Task', t: 'text', req: 1, g: 'main' }, { k: 'notes', l: 'Notes', t: 'textarea', max: 5000, g: 'main' },
     { k: 'assignee', l: 'Assigned to', t: 'text', g: 'side' }, { k: 'due', l: 'Due date', t: 'date', g: 'side' }, { k: 'status', l: 'Status', t: 'select', o: ['todo', 'doing', 'done'], g: 'side' }] },
 
+  redirects: { label: 'Redirects', single: 'Redirect', title: 'from_path', fields: [
+    { k: 'from_path', l: 'Old address (e.g. /old-page)', t: 'text', req: 1, g: 'main' }, { k: 'to_path', l: 'Send visitors to (/new-page or https://…)', t: 'text', req: 1, g: 'main' },
+    { k: 'code', l: 'Type', t: 'select', o: ['301', '302'], g: 'side' }, { k: 'hits', l: 'Times used', t: 'number', g: 'side' }] },
+
+  subscribers: { label: 'Subscribers', single: 'Subscriber', title: 'email', ops: true, statuses: ['subscribed', 'unsubscribed'], fields: [
+    { k: 'email', l: 'Email', t: 'email', req: 1, g: 'main' }, { k: 'name', l: 'Name', t: 'text', g: 'main' }, { k: 'source', l: 'Where they signed up', t: 'text', g: 'side' },
+    { k: 'status', l: 'Status', t: 'select', o: ['subscribed', 'unsubscribed'], g: 'side' }] },
+
   integrations: { label: 'Integrations & webhooks', single: 'Integration', title: 'name', admin: true, fields: [
     { k: 'name', l: 'Name', t: 'text', req: 1, g: 'main' }, { k: 'url', l: 'URL / endpoint (https only)', t: 'text', g: 'main' },
     { k: 'type', l: 'Type', t: 'select', o: ['Webhook', 'Email', 'Analytics', 'Payments', 'Other'], g: 'side' }, { k: 'event', l: 'Trigger event', t: 'select', o: ['New inquiry', 'New booking', 'Booking paid', 'Any'], g: 'side' },

@@ -27,15 +27,16 @@ const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]}"
 const NAV = [
   [['dashboard', 'Dashboard', 'dash'], ['traffic', 'Website traffic', 'chart']],
   [['tours', 'Tours', 'trip'], ['destinations', 'Destinations', 'pin'], ['accommodations', 'Accommodations', 'bed'], ['blog', 'Blog', 'doc'], ['faqs', 'FAQs', 'q'], ['reviews', 'Guest reviews', 'star'], ['testimonials', 'Testimonials', 'chat'], ['offers', 'Holiday offers', 'tag'], ['group', 'Group safari', 'users'], ['media', 'Media library', 'img']],
-  [['bookings', 'Bookings', 'bed', 1], ['inquiries', 'Inquiries', 'mail'], ['customers', 'Customers', 'users'], ['invoices', 'Invoices', 'bill'], ['clients', 'Client records', 'doc'], ['tasks', 'Tasks', 'check'], ['reports', 'Reports', 'chart']],
-  [['integrations', 'Integrations', 'link'], ['keys', 'API keys', 'key'], ['users', 'Users & roles', 'users'], ['settings', 'Site settings', 'gear'], ['status', 'System status', 'pulse'], ['audit', 'Audit log', 'doc']]
+  [['bookings', 'Bookings', 'bed', 1], ['inquiries', 'Inquiries', 'mail'], ['customers', 'Customers', 'users'], ['invoices', 'Invoices', 'bill'], ['clients', 'Client records', 'doc'], ['tasks', 'Tasks', 'check'], ['reports', 'Reports', 'chart'], ['subscribers', 'Subscribers', 'mail']],
+  [['seo', 'SEO check', 'search'], ['redirects', 'Redirects', 'link'], ['notfound', 'Missing pages (404)', 'pulse']],
+  [['integrations', 'Integrations', 'link'], ['keys', 'API keys', 'key'], ['users', 'Users & roles', 'users'], ['settings', 'Site settings', 'gear'], ['status', 'System status', 'pulse'], ['audit', 'Audit log', 'doc'], ['backup', 'Backup', 'out']]
 ];
 Object.assign(CMS, { icon, I });
 const ADD = ['tours', 'blog', 'destinations', 'accommodations', 'faqs', 'offers'];
 
 function shell(active, inner) {
   const ME = CMS.ME, ini = (ME.name || ME.email).split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-  const rail = NAV.map(g => g.filter(([k]) => ME.role === 'super_admin' || !['integrations', 'keys', 'users', 'settings', 'audit'].includes(k)).map(([k, l, ic, b]) => `<a href="#/${k}" class="${active === k ? 'on' : ''}" aria-label="${esc(l)}">${icon(ic)}${b && CMS.BADGE ? `<span class="b">${CMS.BADGE}</span>` : ''}<span class="tip">${esc(l)}</span></a>`).join('')).filter(Boolean).join('<i class="rail__sep"></i>');
+  const rail = NAV.map(g => g.filter(([k]) => ME.role === 'super_admin' || !['integrations', 'keys', 'users', 'settings', 'audit', 'backup'].includes(k)).map(([k, l, ic, b]) => `<a href="#/${k}" class="${active === k ? 'on' : ''}" aria-label="${esc(l)}">${icon(ic)}${b && CMS.BADGE ? `<span class="b">${CMS.BADGE}</span>` : ''}<span class="tip">${esc(l)}</span></a>`).join('')).filter(Boolean).join('<i class="rail__sep"></i>');
   return `<div class="shell"><aside class="rail"><a class="rail__logo" href="#/dashboard" aria-label="Dashboard"><img src="/assets/logo-t.png" alt=""></a>${rail}<div class="rail__grow"></div><a href="#/profile" class="${active === 'profile' ? 'on' : ''}" aria-label="My profile">${icon('user')}<span class="tip">My profile</span></a></aside>
   <div class="main"><div class="top"><div class="search">${icon('search')}<input id="gsearch" placeholder="Search tours, destinations, bookings…" autocomplete="off"><button class="x" id="gclear" aria-label="Clear" hidden>&times;</button><div class="sresults" id="sres" hidden></div></div>
     <select class="btn" id="addnew" aria-label="Add new"><option value="">+ Add</option>${ADD.map(k => `<option value="${k}">${esc(CMS.SCHEMA[k].single)}</option>`).join('')}</select>
