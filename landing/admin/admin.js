@@ -35,10 +35,11 @@ const NAV = [
 Object.assign(CMS, { icon, I });
 const ADD = ['tours', 'blog', 'destinations', 'accommodations', 'faqs', 'offers'];
 
+const railOpen = () => { try { return localStorage.getItem('cms_rail') === 'open'; } catch { return false; } };
 function shell(active, inner) {
   const ME = CMS.ME, ini = (ME.name || ME.email).split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-  const rail = NAV.map(g => g.filter(([k]) => ME.role === 'super_admin' || !['integrations', 'keys', 'users', 'settings', 'audit', 'backup'].includes(k)).map(([k, l, ic, b]) => `<a href="#/${k}" class="${active === k ? 'on' : ''}" aria-label="${esc(l)}">${icon(ic)}${b && CMS.BADGE ? `<span class="b">${CMS.BADGE}</span>` : ''}<span class="tip">${esc(l)}</span></a>`).join('')).filter(Boolean).join('<i class="rail__sep"></i>');
-  return `<div class="shell"><aside class="rail"><a class="rail__logo" href="#/dashboard" aria-label="Dashboard"><img src="/assets/logo-t.png" alt=""></a>${rail}<div class="rail__grow"></div><a href="#/profile" class="${active === 'profile' ? 'on' : ''}" aria-label="My profile">${icon('user')}<span class="tip">My profile</span></a></aside>
+  const rail = NAV.map(g => g.filter(([k]) => ME.role === 'super_admin' || !['integrations', 'keys', 'users', 'settings', 'audit', 'backup'].includes(k)).map(([k, l, ic, b]) => `<a href="#/${k}" class="${active === k ? 'on' : ''}" aria-label="${esc(l)}">${icon(ic)}<span class="lbl">${esc(l)}</span>${b && CMS.BADGE ? `<span class="b">${CMS.BADGE}</span>` : ''}<span class="tip">${esc(l)}</span></a>`).join('')).filter(Boolean).join('<i class="rail__sep"></i>');
+  return `<div class="shell"><aside class="rail${railOpen() ? ' rail--open' : ''}" id="rail"><a class="rail__logo" href="#/dashboard" aria-label="Dashboard"><img src="/assets/logo-t.png" alt=""><span class="lbl">Lengai CMS</span></a><button class="rail__t rail__toggle" id="railtoggle" type="button" aria-label="Expand or shrink the sidebar" aria-expanded="${railOpen()}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="lbl">Shrink sidebar</span><span class="tip">Expand sidebar</span></button>${rail}<div class="rail__grow"></div><a href="#/profile" class="${active === 'profile' ? 'on' : ''}" aria-label="My profile">${icon('user')}<span class="lbl">My profile</span><span class="tip">My profile</span></a></aside>
   <div class="main"><div class="top"><div class="search">${icon('search')}<input id="gsearch" placeholder="Search tours, destinations, bookings…" autocomplete="off"><button class="x" id="gclear" aria-label="Clear" hidden>&times;</button><div class="sresults" id="sres" hidden></div></div>
     <select class="btn" id="addnew" aria-label="Add new"><option value="">+ Add</option>${ADD.map(k => `<option value="${k}">${esc(CMS.SCHEMA[k].single)}</option>`).join('')}</select>
     <button class="btn" id="print">${icon('print')} Print</button><a class="btn" href="/" target="_blank" rel="noopener">${icon('eye')} View site</a><span class="top__sp"></span>
@@ -71,6 +72,7 @@ async function render() {
 function wire() {
   $('#signout').onclick = async () => { await api('logout', { method: 'POST' }).catch(() => {}); CMS.ME = null; location.hash = ''; loginView(); };
   $('#print').onclick = () => window.print();
+  $('#railtoggle').onclick = () => { const r = $('#rail'), on = r.classList.toggle('rail--open'); $('#railtoggle').setAttribute('aria-expanded', on); try { localStorage.setItem('cms_rail', on ? 'open' : 'closed'); } catch {} };
   $('#addnew').onchange = e => { if (e.target.value) location.hash = '#/' + e.target.value + '/new'; e.target.value = ''; };
   const gs = $('#gsearch'), res = $('#sres'), clr = $('#gclear'); let t;
   gs.oninput = () => { clr.hidden = !gs.value; clearTimeout(t); t = setTimeout(async () => { if (gs.value.length < 2) { res.hidden = true; return; } const r = await api('search?q=' + enc(gs.value)).catch(() => []); res.innerHTML = r.length ? r.map(x => `<a href="${esc(x.hash)}"><span>${esc(x.title)}</span><small>${esc(x.type)}</small></a>`).join('') : '<div class="empty">No matches</div>'; res.hidden = false; }, 220); };

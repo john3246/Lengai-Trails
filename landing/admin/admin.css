@@ -200,3 +200,17 @@ pre{background:#1e3333;color:#f1e8cf;border-radius:6px;padding:8px 10px;overflow
 .auth__foot{text-align:center;margin-top:18px;font-size:12.5px}.auth__foot a{color:var(--brown);font-weight:700}.auth__foot a:hover{text-decoration:underline}
 @media(max-width:900px){.auth{grid-template-columns:1fr}.auth__side{display:none}.shell{padding:0;gap:0}.rail{border-radius:0}.main{border-radius:0}}
 @media print{.rail,.top,.bar,.ph__r,.savebar{display:none!important}.shell{padding:0;height:auto;overflow:visible}.main{overflow:visible}.content{overflow:visible}}
+
+/* ---------- sidebar: icons only, or expanded with names (the button under the logo; remembered per browser) ---------- */
+.rail .lbl{display:none}
+.rail__toggle{margin-bottom:6px}
+.rail--open{width:196px;align-items:stretch;padding:10px 8px}
+.rail--open .rail__logo{width:auto;justify-content:flex-start;display:flex;align-items:center;gap:8px;padding:0 6px;color:#fff;font-weight:800;font-size:13px;margin-bottom:8px}
+.rail--open a,.rail--open button.rail__t{width:100%;display:flex;align-items:center;gap:10px;padding:0 9px;justify-content:flex-start;font-size:12px;font-weight:600;text-align:left}
+.rail--open a svg,.rail--open button svg{flex-shrink:0}
+.rail--open .lbl{display:inline;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail--open .tip{display:none}
+.rail--open .rail__sep{width:100%}
+.rail--open .b{position:static;margin-left:auto}
+.rail--open .rail__logo .lbl{display:inline}
+@media(max-width:900px){.rail--open{width:176px}}
