@@ -201,16 +201,47 @@ pre{background:#1e3333;color:#f1e8cf;border-radius:6px;padding:8px 10px;overflow
 @media(max-width:900px){.auth{grid-template-columns:1fr}.auth__side{display:none}.shell{padding:0;gap:0}.rail{border-radius:0}.main{border-radius:0}}
 @media print{.rail,.top,.bar,.ph__r,.savebar{display:none!important}.shell{padding:0;height:auto;overflow:visible}.main{overflow:visible}.content{overflow:visible}}
 
-/* ---------- sidebar: icons only, or expanded with names (the button under the logo; remembered per browser) ---------- */
-.rail .lbl{display:none}
-.rail__toggle{margin-bottom:6px}
-.rail--open{width:196px;align-items:stretch;padding:10px 8px}
-.rail--open .rail__logo{width:auto;justify-content:flex-start;display:flex;align-items:center;gap:8px;padding:0 6px;color:#fff;font-weight:800;font-size:13px;margin-bottom:8px}
-.rail--open a,.rail--open button.rail__t{width:100%;display:flex;align-items:center;gap:10px;padding:0 9px;justify-content:flex-start;font-size:12px;font-weight:600;text-align:left}
-.rail--open a svg,.rail--open button svg{flex-shrink:0}
-.rail--open .lbl{display:inline;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rail--open .tip{display:none}
-.rail--open .rail__sep{width:100%}
-.rail--open .b{position:static;margin-left:auto}
+/* ---------- sidebar ----------
+   Desktop: icons only, or expanded with section headings and names (button in the top bar, remembered per browser).
+   Phone and small tablet (900px and narrower): the menu is a slide-in drawer with a dark backdrop. */
+.rail{transition:width .22s cubic-bezier(.4,0,.2,1)}
+.rail .lbl,.rail .rail__h{display:none}
+.rail__scrim{display:none}
+.top__menu{width:30px;height:30px;border:1px solid var(--line);border-radius:7px;background:#fff;display:grid;place-items:center;cursor:pointer;flex-shrink:0;color:var(--ink);transition:background .15s}
+.top__menu:hover{background:var(--soft)}
+.top__menu svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rail a[aria-current=page]{box-shadow:inset 3px 0 0 #1c1408}
+@keyframes lblin{from{opacity:0;transform:translateX(-4px)}to{opacity:1;transform:none}}
+.rail--open{width:212px;align-items:stretch;padding:12px 8px}
+.rail--open .rail__logo{width:auto;display:flex;align-items:center;justify-content:flex-start;gap:9px;padding:0 6px;margin:0 0 10px;color:#fff;font-weight:800;font-size:13px;letter-spacing:.01em}
 .rail--open .rail__logo .lbl{display:inline}
-@media(max-width:900px){.rail--open{width:176px}}
+.rail--open a{width:100%;display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:0 10px;font-size:12px;font-weight:600;text-align:left}
+.rail--open a svg{flex-shrink:0}
+.rail--open .lbl{display:inline;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:lblin .2s ease both}
+.rail--open .tip{display:none}
+.rail--open .rail__sep{display:none}
+.rail--open .rail__h{display:block;margin:12px 10px 4px;font-size:9.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#8a7d6c;white-space:nowrap;animation:lblin .2s ease both}
+.rail--open .rail__logo+.rail__h{margin-top:2px}
+.rail--open .b{position:static;margin-left:auto}
+@media(max-width:900px){
+  .rail{position:fixed;z-index:60;top:0;bottom:0;left:0;width:252px;align-items:stretch;padding:14px 10px;border-radius:0 14px 14px 0;transform:translateX(-104%);transition:transform .24s cubic-bezier(.4,0,.2,1),box-shadow .24s;visibility:hidden}
+  .rail--drawer{transform:none;visibility:visible;box-shadow:0 0 0 100vmax rgba(20,14,8,.5),8px 0 30px rgba(0,0,0,.35)}
+  .rail__scrim{display:block;position:fixed;inset:0;z-index:55;pointer-events:none}
+  .rail--drawer~.rail__scrim{pointer-events:auto}
+  .rail .rail__logo{width:auto;display:flex;align-items:center;justify-content:flex-start;gap:9px;padding:0 6px;margin:0 0 10px;color:#fff;font-weight:800;font-size:14px}
+  .rail .rail__logo .lbl{display:inline}
+  .rail a{width:100%;height:38px;display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:0 12px;font-size:13px;font-weight:600;text-align:left}
+  .rail a svg{width:17px;height:17px;flex-shrink:0}
+  .rail .lbl{display:inline;white-space:nowrap}
+  .rail .tip,.rail .rail__sep{display:none}
+  .rail .rail__h{display:block;margin:14px 12px 4px;font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#8a7d6c}
+  .rail .rail__logo+.rail__h{margin-top:2px}
+  .rail .b{position:static;margin-left:auto}
+  body.noscroll{overflow:hidden}
+  .top{gap:6px;padding:8px}
+  .top .search{width:auto;flex:1;min-width:0}
+  .sresults{width:min(380px,calc(100vw - 20px))}
+  #print,.top .btn[target=_blank],.userbox>div{display:none}
+}
+@media(max-width:560px){#addnew{display:none}}
+@media(prefers-reduced-motion:reduce){.rail,.rail *{transition:none!important;animation:none!important}}
