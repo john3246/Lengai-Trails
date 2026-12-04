@@ -55,15 +55,31 @@ async function fire(event, payload) {
 }
 
 // ---------- uploads ----------
-const SIGS = [['image/png', 'png', b => b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47], ['image/jpeg', 'jpg', b => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff], ['image/gif', 'gif', b => b.slice(0, 4).toString() === 'GIF8'],
-  ['image/webp', 'webp', b => b.slice(0, 4).toString() === 'RIFF' && b.slice(8, 12).toString() === 'WEBP'], ['application/pdf', 'pdf', b => b.slice(0, 4).toString() === '%PDF']];
+// Accepted uploads, chosen by file extension and then checked against the real file contents (the browser's own type is never trusted).
+// SVG, HTML, scripts and programs are refused on purpose: they can carry code.
+const MAX_UPLOAD = 18e6;
+const zip = b => b[0] === 0x50 && b[1] === 0x4b && (b[2] === 3 || b[2] === 5);
+const ooxml = b => zip(b) && b.includes('[Content_Types].xml');
+const ole = b => b.length > 8 && b.slice(0, 8).toString('hex') === 'd0cf11e0a1b11ae1';
+const plain = b => !b.slice(0, 8192).includes(0);
+const OFFICE = 'application/vnd.openxmlformats-officedocument.';
+const TYPES = {
+  png: ['image/png', b => b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47], jpg: ['image/jpeg', b => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff], gif: ['image/gif', b => b.slice(0, 4).toString() === 'GIF8'],
+  webp: ['image/webp', b => b.slice(0, 4).toString() === 'RIFF' && b.slice(8, 12).toString() === 'WEBP'], pdf: ['application/pdf', b => b.slice(0, 4).toString() === '%PDF'],
+  docx: [OFFICE + 'wordprocessingml.document', ooxml], xlsx: [OFFICE + 'spreadsheetml.sheet', ooxml], pptx: [OFFICE + 'presentationml.presentation', ooxml],
+  doc: ['application/msword', ole], xls: ['application/vnd.ms-excel', ole], ppt: ['application/vnd.ms-powerpoint', ole],
+  zip: ['application/zip', zip], txt: ['text/plain', plain], csv: ['text/csv', plain], rtf: ['application/rtf', b => b.slice(0, 5).toString() === '{\\rtf']
+};
+const EXT_NAMES = 'PNG, JPG, WebP, GIF, PDF, Word, Excel, PowerPoint, TXT, CSV, RTF or ZIP';
 async function upload(body, user) {
-  const m = /^data:([a-z\/+.-]+);base64,([A-Za-z0-9+\/=]+)$/.exec(body.data || ''); if (!m) throw httpErr(400, 'Upload a PNG, JPG, WebP, GIF or PDF file.');
-  const buf = Buffer.from(m[2], 'base64'); if (buf.length > 8e6) throw httpErr(400, 'Files must be smaller than 8 MB.');
-  const sig = SIGS.find(([mime, , ok]) => mime === m[1] && ok(buf)); if (!sig) throw httpErr(400, 'That file is not a valid PNG, JPG, WebP, GIF or PDF.'); // SVG is refused on purpose: it can carry scripts
-  const base = slugify(path.parse(String(body.name || 'file')).name) || 'file', name = base + '-' + crypto.randomBytes(4).toString('hex') + '.' + sig[1];
+  const m = /^data:[^;,]*;base64,([A-Za-z0-9+\/=]+)$/.exec(body.data || ''); if (!m) throw httpErr(400, 'Upload a ' + EXT_NAMES + ' file.');
+  const buf = Buffer.from(m[1], 'base64'); if (buf.length > MAX_UPLOAD) throw httpErr(400, 'Files must be smaller than 18 MB.'); if (!buf.length) throw httpErr(400, 'That file is empty.');
+  const parsed = path.parse(String(body.name || 'file')); let ext = parsed.ext.slice(1).toLowerCase(); if (ext === 'jpeg') ext = 'jpg';
+  const t = TYPES[ext]; if (!t) throw httpErr(400, 'Files of type ".' + ext + '" are not accepted. Use ' + EXT_NAMES + '.');
+  if (!t[1](buf)) throw httpErr(400, 'That file does not look like a real ' + ext.toUpperCase() + ' file.');
+  const base = slugify(parsed.name) || 'file', name = base + '-' + crypto.randomBytes(4).toString('hex') + '.' + ext;
   fs.writeFileSync(path.join(UPLOADS, name), buf, { flag: 'wx' });
-  const row = await get('INSERT INTO media (name, url, size, mime, uploaded_by) VALUES (?,?,?,?,?) RETURNING *', name, 'assets/uploads/' + name, buf.length, sig[0], user.email);
+  const row = await get('INSERT INTO media (name, url, size, mime, uploaded_by) VALUES (?,?,?,?,?) RETURNING *', name, 'assets/uploads/' + name, buf.length, t[0], user.email);
   await audit(user, 'upload', 'media#' + row.id, name); return row;
 }
 
@@ -200,7 +216,7 @@ async function admin(req, res, url) {
         return send(res, 200, dbRows.concat(built));
       }
       if (m === 'POST' && p[1] === 'import') { const b = await readBody(req, 1e4); const u = String(b.url || ''); if (!/^assets\/img\/[\w.-]+$/.test(u) || !fs.existsSync(path.join(ROOT, u))) throw httpErr(400, 'Unknown file.'); const ex = await get('SELECT * FROM media WHERE url = ?', u); return send(res, 200, ex || await get('INSERT INTO media (name, url, size, mime, uploaded_by) VALUES (?,?,?,?,?) RETURNING *', path.basename(u), u, fs.statSync(path.join(ROOT, u)).size, 'image/' + u.split('.').pop().replace('jpg', 'jpeg'), 'site')); }
-      if (m === 'POST') return send(res, 201, await upload(await readBody(req, 12e6), user));
+      if (m === 'POST') return send(res, 201, await upload(await readBody(req, 26e6), user));
       if (m === 'PUT' && /^\d+$/.test(p[1] || '')) { const b = await readBody(req, 1e4); await run('UPDATE media SET alt = ? WHERE id = ?', String(b.alt || '').slice(0, 200), p[1]); return send(res, 200, { ok: true }); }
       if (m === 'DELETE' && /^\d+$/.test(p[1] || '')) { const r = await get('SELECT * FROM media WHERE id = ?', p[1]); if (r) { if (r.url.startsWith('assets/uploads/')) { try { fs.unlinkSync(path.join(UPLOADS, path.basename(r.url))); } catch {} } await run('DELETE FROM media WHERE id = ?', p[1]); await audit(user, 'delete', 'media#' + p[1], r.name); } return send(res, 200, { ok: true }); }
     }

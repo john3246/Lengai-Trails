@@ -12,7 +12,9 @@ const zlib = require('zlib');
 
 const types = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json',
-  '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.ico': 'image/x-icon'
+  '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.ico': 'image/x-icon', '.pdf': 'application/pdf', '.txt': 'text/plain; charset=utf-8', '.csv': 'text/csv; charset=utf-8', '.rtf': 'application/rtf', '.zip': 'application/zip',
+  '.doc': 'application/msword', '.xls': 'application/vnd.ms-excel', '.ppt': 'application/vnd.ms-powerpoint',
+  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
 };
 const BLOCKED = /^\/(data|cms|admin|node_modules|tools)(\/|$)|\/\.|\.(env|json|md|log|sql)$/i; // never serve server code, data or dotfiles as static files
 
@@ -89,7 +91,9 @@ const server = http.createServer(async (req, res) => {
     const file = path.normalize(path.join(root, p));
     if (!file.startsWith(root + path.sep)) { res.writeHead(403); return res.end(); }
     if (file.endsWith('.html')) return await serveHtml(req, res, file, clean);
-    serveFile(res, file, /\.(webp|png|jpe?g|svg)$/.test(file) ? { 'Cache-Control': 'public, max-age=86400' } : {});
+    // pictures and PDFs open in the browser; every other uploaded document is downloaded, never run
+    const up = file.startsWith(path.join(root, 'assets', 'uploads') + path.sep) && !/\.(webp|png|jpe?g|gif|pdf)$/i.test(file);
+    serveFile(res, file, /\.(webp|png|jpe?g|svg)$/.test(file) ? { 'Cache-Control': 'public, max-age=86400' } : up ? { 'Content-Disposition': 'attachment', 'Cache-Control': 'private, max-age=0' } : {});
   } catch (e) {
     if ([400, 404, 413].includes(e.code)) return send(res, e.code, { error: e.message });
     console.error(e);
